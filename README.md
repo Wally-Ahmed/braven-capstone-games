@@ -5,7 +5,7 @@ Braven Capstone: cyber-safety sample games (interactive, same-screen multiplayer
 | Game | Path | Players | Status |
 |---|---|---|---|
 | Inbox Showdown (phishing + social engineering) | `games/inbox-showdown/` | 2 to 6 teams | built (Goal A) |
-| First Week Hunt (passwords/MFA, device hygiene, oversharing): hot-seat hunt for 8 hidden risks in the Northbridge office | `games/first-week-hunt/` | 2 to 6 players | built (Goal B) |
+| First Week Hunt (passwords/MFA, device hygiene, oversharing): hot-seat I-spy in one wide, pannable Northbridge office; tap the 8 hidden risks to fix them on the spot | `games/first-week-hunt/` | 2 to 6 players | built (Goal B); I-spy rework v9, 11/18 (local, not deployed yet) |
 | Phish or Fine? Buzzer Battle (mixed review, all 8 Shield categories): split-screen buzzer race to call each snippet phish or fine | `games/phish-or-fine/` | 2 to 6 players | built (Goal C) |
 
 ## Open the hub locally
@@ -49,6 +49,19 @@ Wally, Wed 11/11 ~12:10 AM: "multi player mode should be lobbies rather than qr 
 - **Empty lobby:** when nobody (host or player) is connected for 60 s, the lobby and its room delete themselves and leave every list. The 2 h idle expiry stays as a backstop.
 - **Checks:** `tests/lobbies.spec.js` (8) runs its own server with short timers (`HOST_TRANSFER_MS=1500`, `EMPTY_LOBBY_MS=1500`): a hub-created lobby showing up on other pages within 2 s (and names rendered as text), gated join (right code seats you, a wrong one is refused, the host changes it, the code fallback), the state going to "in game" at Start, the lobby leaving every list on close, joining from the hub list, host transfer before the game, host transfer mid-game in each of the three games (state carried over, the next phone move accepted), and empty-lobby deletion.
 
+## I-spy office (v9, 11/18)
+
+Wally, Wed 11/18: "Specifically the second game. Instead of a card game it should be more visual. I was thinking of a dynamic ispy game where you can pan around and when you find safety risks by clicking on it. When you click it should change it to the correct state it should be with an animation and sound effect. There should be a set number of hazards and once you find all of them you win."
+
+- **A picture instead of cards:** First Week Hunt's grid of emoji cards is now one wide illustrated office, `games/first-week-hunt/scene.js`: a 2400x900 SVG drawn in code with each object's risky and safe look (no image files, nothing loaded from outside the site). Lobby with the badge door and reception, open office, copy corner, break area; small things move (a flickering monitor, coffee steam, a swaying plant, the printer's blinking light, the wall clock, a buzzing phone). The same 8 risks and 8 look-alikes sit at fixed places in the drawing, each under an invisible button (still `data-testid="tile"` with `data-risk`), so turns, scoring, Shield and room mode run as before. Every risk and what it turns into: "How to play First Week Hunt" below.
+- **Pan controls:** the office fills the height of its frame and keeps its shape, so it is about 2.7 screens wide on a phone. A finger scrolls it natively; a mouse or pen drag pans it with momentum; both stop at the edges. The ‹ › buttons move it about 70% of the view (each one dims at its edge), the Left/Right arrow keys move it when the office has focus, and a plain mouse wheel scrolls it sideways until an edge. The click that ends a drag is never a tap.
+- **Fix on the spot:** a found risk animates to its safe state in 0.3 to 0.6 s, confetti bursts from it and the "x/8 risks fixed" counter bumps. The tap's punch-in is now a small icon label, so the object changing underneath stays visible, and the lesson is a bottom sheet (the page scrolls the object above it); Fix it! (+50) is in the sheet as before. The Shield hint button pulses after 12 s without a tap; a hint (-50, once per player) pans the office to the hinted risk and makes it glow. Fixing all 8 shows **All 8 risks fixed!** (the office in its safe state and the list of fixes) above the leaderboard; time running out still ends on the leaderboard without it.
+- **Sounds** (`shared/audio.js`, synthesized, no files): `Sfx.fix()` (a click, a rising whoosh and a sparkle chime, under half a second) plays on every fix. `Sfx.miss()` (a soft low thup and a tick) plays when a tap lands on empty office, together with a small shake of the view and the line "Nothing risky there, keep looking." (no penalty, same turn). Decoys keep the full-screen wrong-answer moment and its sounds; the win keeps `Sfx.win()`.
+- **Fallback:** if `scene.js` does not load or its drawing fails, the office is a plain grid floor with the 16 spots as labelled chips (icon and name) in two rows, still pannable, same rules; the win screen then shows the list without the picture. With reduced motion the objects switch straight to their safe look (sound, no confetti) and panning has no glide.
+- **Narration clips:** the in-game lines did not change, so all 81 First Week Hunt ElevenLabs clips play as before. The hub card has the new pitch ("I-spy: pan across the Northbridge office and tap the 8 hidden cyber risks to fix them on the spot; two wrong taps and you get hacked.", goal "Find and fix all 8 hidden risks before time runs out.") and its line in `shared/narration/hub/lines.json` has the new text, but the clip still says the old pitch until Wally okays re-voicing it (re-voicing spends ElevenLabs credits, so it waits for his yes). The tutorial is unchanged too: it talks about tapping, and the on-screen first-move hint, the pan tip and Menu > How to play teach the drag.
+- **Checks:** `tests/first-week-hunt.spec.js` adds an "I-spy scene (11/18 rework)" block: the spot registry, pan bounds, tap to fix, empty-office misses, hint pan and pulse, the win screen, the `scene.js` fallback, no outside requests and reduced motion. 166 checks green.
+- **Not deployed yet:** v9 runs locally (`npm run serve`); the Render site keeps v8 until Wally triggers the next deploy (`deploy/render-deploy.sh`).
+
 ## Shield Check (v7, 11/10)
 
 `shield/` (linked from the hub's **Meet Shield** card) is the standalone agent-assistant prototype from SPEC section 4: paste a message (or tap one of five samples) and **Check with Shield** gives a traffic light (🟢 looks fine / 🟡 careful / 🔴 stop), the reasons with the matched words (look-alike sender or link, urgency, password or code ask, money or gift cards, short link, risky attachment, secrecy, sign-in approval you did not start) and a **Report to IT** button (demo: nothing is sent). Below it, **How Shield would work**: the four steps the games share, where a real model plugs in (`Shield.assess(text)`: rules here, a language model plus allowlists and threat feeds in a real version) and the guardrails. Rule-based, labelled a demo, nothing leaves the page. Checked by `tests/shield-check.spec.js`.
@@ -87,14 +100,26 @@ Use the local server rather than double-clicking `index.html`: the narration man
 
 ### How to play First Week Hunt
 
-Enter 2 to 6 player names and press **Start hunt**. The office grid hides 8 risks (password sticky note, unlocked laptop, lobby USB stick, QR flyer, tailgater, oversharing phone post, ignored update banner, an MFA prompt you did not start) among safe look-alikes. On your turn tap a spot: a real risk scores +150 and you keep the turn; a decoy passes the turn; two decoys in a row and you got hacked, your score resets to 0. After a find, **Fix it!** asks what you do about it: pick the safe fix of three for +50 (optional; a wrong pick shows the right one), and a 🔥 banner cheers finds in a row. Each turn has a **20 s shot clock** (refills on a find, pauses during a lesson); when it runs out the turn passes. Each player gets one **Shield hint** (-50) that highlights a hidden risk, and Shield warns you after a first wrong tap. Every tap shows a one-line lesson. The hunt ends when all 8 are found or the 120 s clock runs out (it pauses while a lesson is open), then the leaderboard and Shield's per-player debrief.
+Pick 2 to 6 players (tap a card to rename it) and press **Start hunt**. The hunt is one wide drawing of the Northbridge office (the lobby with the badge door and reception, the open office, the copy corner and the break area), about 2.7 screens wide on a phone. 8 risks hide in it among 8 safe look-alikes, and players take turns on one screen.
+
+- **Look around:** drag the office with a finger or the mouse (a mouse drag glides on a little and stops at the edges), tap the **‹ ›** buttons, use the Left/Right arrow keys once the office has focus, or roll the mouse wheel. Letting go of a drag never counts as a tap.
+- **What to find:** a password on a sticky note on a monitor, a laptop left open on email, a "Salaries" USB stick on the lobby floor, a QR sticker taped over a parking flyer, a stranger with two coffees asking you to hold the badge door, a coworker's phone post showing their new badge, a "Security update ready" banner snoozed five times, and a phone asking "Approve sign-in?" when you did not just sign in. The look-alikes are fine: a laptop on its lock screen, the locked shred bin, an IT poster with the real domain, a coworker tapping their own badge, a printer that holds jobs until you badge in, a team photo, a laptop restarting for updates, and a sign-in prompt you did start.
+- **Tap a risk:** it changes to its safe state right there, with a fix sound and confetti: the note peels off and the screen reads "Saved in password manager", a lock screen slides down over the laptop, the USB stick drops into a "To IT" bag, the QR sticker peels off and a "Reported" tag swings in, the door shuts and a Reception sign points the stranger to the front desk, the post's photo flips from the badge to a coffee cup, the update installs to 100%, and the prompt turns into "Denied" and "Reported". The **x/8 risks fixed** counter goes up, you score +150 and you keep the turn. A sheet slides up from the bottom (the office stays in view above it) with the fix, Shield's explanation and **Fix it!**: pick the safe fix of three for +50 (optional; a wrong pick shows the right one). A 🔥 banner cheers finds in a row.
+- **Tap a look-alike:** the full-screen wrong-answer moment plays, the sheet says "That one is fine", and the turn passes. Two in a row and you got hacked: your score resets to 0.
+- **Tap empty office:** a small shake, a soft low sound and "Nothing risky there, keep looking." No penalty, and it is still your turn.
+- **Clocks and hints:** each turn has a **20 s shot clock** (it refills on a find and pauses while the sheet is open); when it runs out the turn passes. Each player gets one **Shield hint** (-50): the office pans to a hidden risk and it glows. The hint button starts pulsing after 12 s without a tap. Shield warns you after a first wrong tap.
+- **Win:** fix all 8 and **All 8 risks fixed!** appears with confetti and the win sound, the whole office in its safe state and the list of the 8 fixes, above the leaderboard. If the 120 s clock runs out first (it pauses while the sheet is open), the hunt ends on the leaderboard and lists the risks still hidden. Then Shield's per-player debrief; **Play again** returns to setup.
+
+**Demo script (20 seconds):** "This is First Week Hunt. It is my first week at Northbridge. The office hides eight security risks. I drag to look around. I tap this sticky note with a password on it. It peels off, the password goes into the password manager, and the counter reads one of eight. Tapping something safe passes the turn. Find all eight and the office is safe."
 
 ### URL options (First Week Hunt)
 
 - `?shield=off|nudge|coach` as above (off: no hints, no warnings).
 - `?fast=1` sets the clock to 3 s for a quick demo or test.
 - `?turnclock=0` turns the per-turn shot clock off (`?turnclock=30` sets it to 30 s).
-- `?seed=<number>` makes the tile layout repeatable.
+- `?seed=<number>` makes the spot order repeatable: the Tab order, the phone buttons, the office read-out and which risk a hint picks (unless Shield personalises it), plus the chip layout on the fallback floor. In the drawing every object has a fixed place, so the seed does not move them.
+- The shared options work here too: `?tutorial=0|1`, `?voice=mixed`, `?host=1` (open the lobby on this screen) and `?room=CODE` (a phone joining); see the sections above.
+
 ### How to play Phish or Fine? Buzzer Battle
 
 - Enter 2 to 6 player names. 2 players play one 12-snippet heat; 3 to 6 play a bracket of 2-player heats (4 snippets each, winners advance, the odd player out gets a bye, n-1 heats in all). Every point counts on one leaderboard.
@@ -117,7 +142,7 @@ npx playwright test
 
 - `tests/hub.spec.js` covers the hub and shared menu checklist (SPEC.md section 7).
 - `tests/inbox-showdown.spec.js` covers the Game A checklist (section 6).
-- `tests/first-week-hunt.spec.js` covers the Game B checklist (section 6), its hub card and the shared menu inside it.
+- `tests/first-week-hunt.spec.js` covers the Game B checklist (section 6, including the v9 I-spy acceptance), its hub card and the shared menu inside it.
 - All of them also check the section 3 rules: zero console errors, no requests outside the site, no horizontal scroll at 375x667 and 360x640, buttons at least 44 px.
 - `tests/phish-or-fine.spec.js` covers the Game C checklist (section 6) plus its hub card and menu checks; timers run on Playwright's clock.
 - `tests/tutorial.spec.js` covers the v4 tutorial for all three games (shows on first load, captions and dots, Next/Back, narration through the speech fallback, mute, Skip, "skip next time" persisting, Menu > How to play, keyboard, 360 px), a broken-MP3 fallback, the hub's tutorial links, the top-bar sound toggle and the goal / first-move / "What just happened" lines. `tests/tutorial-autoplay.spec.js` reruns the tutorial with Chromium's autoplay policy set to require a gesture and checks for zero console errors.
@@ -146,7 +171,8 @@ server/index.js                    Node server: static site + WebSocket room rel
 tools/extract-lines.js             writes lines.json from each page's narrationLines()
 tools/generate-narration.sh        ElevenLabs MP3 generator for the tutorial steps and lines.json
 games/inbox-showdown/index.html    Game A, self-contained
-games/first-week-hunt/index.html   Game B, self-contained
+games/first-week-hunt/index.html   Game B (rules, pan, hotspots); plays on a plain floor if scene.js is missing
+games/first-week-hunt/scene.js     Game B office art: one 2400x900 SVG drawn in code, risky/safe looks, hotspot boxes (window.HuntScene)
 games/phish-or-fine/index.html     Game C, self-contained
 tests/                             Playwright checks
 Dockerfile, .dockerignore          node:20-alpine image running server/index.js on port 8080 (static + rooms)
@@ -162,6 +188,7 @@ To add a game: put it at `games/<slug>/index.html`, include `../../shared/menu.c
 - **Blueprint:** Render dashboard > New > Blueprint > pick this repo > Apply.
 - **Or by hand:** New > Web Service > Public Git repository `https://github.com/Wally-Ahmed/braven-capstone-games`, runtime Docker, plan Free, health check path `/healthz`.
 - **Free-plan caveats:** the service sleeps after 15 minutes with no traffic, the first load after that takes about a minute, and a restart or redeploy clears every room (rooms live in memory). Open the site a minute before class.
+- **v9 is local for now (11/18):** the I-spy First Week Hunt is not deployed; the Render site still serves v8 until Wally triggers the next deploy (`deploy/render-deploy.sh`).
 
 ## Deploy (later, not done yet)
 

@@ -78,6 +78,28 @@ All play runs through `dispatch(move)` on one serializable `state`, so room mode
 - [ ] `?fast=1` sets the timer to 3 s and results appear.
 **Effort.** 2 to 3 agent hours.
 
+#### v9 (2026-11-18): I-spy rework
+
+_Wally, Wed 11/18: "Specifically the second game. Instead of a card game it should be more visual. I was thinking of a dynamic ispy game where you can pan around and when you find safety risks by clicking on it. When you click it should change it to the correct state it should be with an animation and sound effect. There should be a set number of hazards and once you find all of them you win."_
+
+**Concept.** The CSS grid of emoji tiles above becomes one wide illustrated office that the players pan across, I-spy style. Same 8 risks, same 8 decoys, same turns and scoring; what changes is how you look (pan a picture instead of scanning a grid) and what a find does (the object itself changes to its safe state, with an animation and a sound).
+**Scene.** `games/first-week-hunt/scene.js` sets `window.HuntScene = { W, H, html, spots, setFixed, setHint, reset }`: one SVG of 2400x900 scene units drawn in code (no image files, no requests outside the site) with the lobby (badge door, reception), the open office, the copy corner and the break area, and ambient motion (monitor flicker, coffee steam, plant sway, blinking printer light, wall clock, buzzing phone). Each of the 16 objects has a hotspot box; each risk also has a risky and a safe look. The game lays an invisible button over every box (`data-testid="tile"`, `data-risk`, `data-tile-id`), so a tap is still `dispatch({ type: 'tap', id })`. The art file is the one exception to section 3's "its own CSS/JS inline": a second file in the game's own folder (same site), and the game plays without it.
+**Pan.** The scene fills the height of its frame (`clamp(280px, 52vh, 520px)`) at its 8:3 shape, so it is wider than the viewport (about 2.7 screens on a phone). Touch uses native horizontal scroll; a mouse or pen drag pans with momentum; both are clamped at the edges. `btn-pan-left` / `btn-pan-right` move 70% of the view, Left/Right arrows move it while the office has focus, a vertical mouse wheel scrolls it sideways until an edge, and the click that ends a drag is not a tap.
+**Find, miss, hint.** A find calls `HuntScene.setFixed(svg, id, true)`: the object animates to its safe state in 0.3 to 0.6 s, `Sfx.fix()` plays, confetti bursts from the spot and `found-progress` ("x/8 risks fixed") bumps; the lesson is a bottom sheet (the fix, Shield's explanation, Fix it! +50) that keeps the object in view. A decoy plays `FX.wrongFull()` and a "That one is fine" sheet, and the turn passes; two in a row still hacks. A tap on empty office shakes the view, plays `Sfx.miss()` and shows "Nothing risky there, keep looking." (`miss-hint`) with no state change. `hint-btn` pulses after 12 s without a tap; a hint pans the office to the hinted risk and glows it.
+**Win.** All 8 fixed: `win-screen` ("All 8 risks fixed!", confetti, `Sfx.win()`, the office in its safe state, `win-fixes` with one `win-fix` per risk) above `leaderboard`. A time-out ends on the leaderboard without it. Play again returns to setup.
+**Fallback.** No usable `window.HuntScene` (file blocked or missing) or a drawing error: `scene-world` gets the `fallback` class, a plain grid floor with the 16 spots as labelled chips in two rows (seeded order), still pannable, same rules.
+**Kept.** 2 to 6 players hot-seat, 120 s round, 20 s shot clock, scoring (+150 find, +50 right fix, -50 hint, hacked resets to 0), Shield modes, debrief, room mode (phones get one button per office spot), host transfer, tutorial, narration clips (unchanged lines; the hub card's clip still has the old pitch until Wally okays re-voicing), menu, desktop portrait frame, URL options.
+**Acceptance.**
+- [x] The scene is wider than its viewport; drag, the chevrons, the arrow keys and the wheel pan it, and it stops at both edges.
+- [x] 16 hotspots over the drawing: 8 `data-risk="true"`, 8 `data-risk="false"`.
+- [x] Tapping a risk flips it to its safe state with `Sfx.fix()`, bumps the counter and keeps the turn; a decoy passes the turn; two decoys in a row still show `hacked-banner` and zero the score.
+- [x] A tap on empty office shows "Nothing risky there, keep looking." and changes nothing else.
+- [x] `hint-btn` pulses after 12 s idle; a hint pans the office to the hinted risk and glows it, once per player.
+- [x] Fixing all 8 shows `win-screen` with the 8 fixes above `leaderboard`; a time-out shows no win screen.
+- [x] With `scene.js` blocked the game falls back to the chip floor and stays playable.
+- [x] No requests outside the site; with reduced motion objects switch to their safe look without animation.
+- [x] Checked by the "I-spy scene (11/18 rework)" block in `tests/first-week-hunt.spec.js` (count in section 11, v9).
+
 ### Game C: Phish or Fine? Buzzer Battle (mixed review)
 
 **Concept.** The Kahoot and pop-up quiz ideas as a buzzer race. Two buzz zones per heat (top/bottom on a phone, left/right on a laptop; keys A/S and K/L); with 3 to 6 players it runs as a bracket of 2-player heats, winners advance, all scores feed one leaderboard. Shield's per-player debrief names the categories they lost on, the "personalized" part.
@@ -225,3 +247,8 @@ _Sat 11/7/2026. Wally's DM, 6:28 PM: "The games are unintuitive hard to understa
 - [x] Empty lobby (nobody connected for 60 s) deletes itself; 2 h idle expiry kept.
 - [x] `tests/lobbies.spec.js` (8); 156 checks green.
 - [ ] Still open: the promoted phone becomes a full host screen (board, scores, its own seat played on the board) but gets no Menu bar, tutorial or narration until reloaded; a host that reloads after a transfer joins back as a player only with the lobby code. State sync shifts the clocks by the time away, so a question timer resumes where it was synced, not where it was when the host dropped.
+
+**v9 (Wed 11/18, I-spy office)** Wally: "Instead of a card game it should be more visual. I was thinking of a dynamic ispy game where you can pan around and when you find safety risks by clicking on it. When you click it should change it to the correct state it should be with an animation and sound effect." First Week Hunt is now a pannable illustrated office in which each found risk changes to its safe state with an animation and `Sfx.fix()`; full write-up and acceptance under Game B, "v9 (2026-11-18): I-spy rework" (section 6).
+- [x] `games/first-week-hunt/scene.js` (office art), pan, hotspots, flip animation + sound, counter, win screen, chip-floor fallback; "I-spy scene (11/18 rework)" block in `tests/first-week-hunt.spec.js`; 166 checks green.
+- [ ] Not deployed: local until Wally triggers the next Render deploy (`deploy/render-deploy.sh`).
+- [ ] The hub card's ElevenLabs clip still says the old pitch (the text is updated); re-voicing spends credits and waits for Wally's yes. The tutorial and the spoken setup line do not mention panning; the on-screen hints do.
