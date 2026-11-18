@@ -10,6 +10,7 @@
 <script src="../../shared/menu.js" defer></script>
 <script src="../../shared/tutorial.js" defer></script>
 <script src="../../shared/narrate.js" defer></script>
+<script src="scene.js" defer></script>
 <script src="../../shared/roster.js"></script>
 <script src="../../shared/net.js"></script>
 <style>
@@ -46,21 +47,6 @@
   .scores span { font-size:.85rem; background:#0b1222; border:1px solid var(--line); border-radius:999px; padding:3px 10px; }
   .scores span.active { border-color:var(--accent); color:var(--accent); }
 
-  /* Office scene: a CSS grid "floor plan"; each tile is a spot you can tap. */
-  .office { display:grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap:8px; background:var(--floor);
-            border:1px solid var(--line); border-radius:16px; padding:10px;
-            background-image: linear-gradient(#ffffff08 1px, transparent 1px), linear-gradient(90deg, #ffffff08 1px, transparent 1px);
-            background-size: 24px 24px; }
-  @media (max-width: 560px), (min-width: 601px) { .office { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-  .tile { transition: transform .12s ease, box-shadow .15s ease; }
-  .tile { display:flex; flex-direction:column; align-items:center; justify-content:flex-start; gap:4px; min-height:96px; padding:8px 6px;
-          background:#fff; color:#1b1446; border:3px solid #c4b5fd; border-radius:16px; font-weight:700; font-size:.8rem;
-          line-height:1.25; text-align:center; overflow-wrap:anywhere; }
-  .tile .ico { font-size:2.1rem; line-height:1; }
-  .tile:nth-child(4n+1) { border-color:#ff9fcd; } .tile:nth-child(4n+2) { border-color:#7fe7f5; }
-  .tile:nth-child(4n+3) { border-color:#ffe27a; } .tile:nth-child(4n+4) { border-color:#b3f5a3; }
-  .tile.found { background:linear-gradient(160deg,#d9ffcf,#84f06b); border-color:#3fbf2a; }
-  .tile.decoy-checked { background:#ece8ff; border-style:dashed; border-color:#a78bfa; color:#5b4a99; }
   .turn-clock { display:inline-block; margin-left:6px; padding:2px 8px; border-radius:999px; background:rgba(255,255,255,.14); font-size:.85rem; }
   .turn-clock.low { background:#ff4f6d; color:#fff; animation: nb-screen .5s ease infinite alternate; }
   .fixit { margin:10px 0; padding:12px; border-radius:16px; border:3px solid #22d3ee; background:rgba(34,211,238,.12); display:flex; flex-direction:column; gap:8px; }
@@ -69,22 +55,31 @@
   .fixit.ok { border-color:#84f06b; background:rgba(132,240,107,.16); font-weight:800; }
   .fixit.bad { border-color:#ff8a3d; background:rgba(255,138,61,.16); font-weight:800; }
   .run { margin:4px 0 0; font-weight:900; color:#ffd23f; animation: nb-screen .4s ease both; }
-  .popover { animation: nb-screen .3s cubic-bezier(.2,1.2,.4,1) both; border-width:3px; border-radius:24px; }
   .hacked { background:linear-gradient(135deg,#ff2e63,#7a0b2e); }
-  .office { background-color: rgba(10,4,40,.35); border:2px solid rgba(255,255,255,.18); }
-  .tile.hinted { border-color:var(--warn); box-shadow:0 0 0 4px #f59e0b88; animation: pulse 1s ease-in-out infinite alternate; }
-  .tile:disabled { opacity:1; cursor:default; }
-  .tile .mark { font-size:.72rem; font-weight:800; }
   @keyframes pulse { from { box-shadow:0 0 0 2px #f59e0b66; } to { box-shadow:0 0 0 6px #f59e0baa; } }
-  @media (prefers-reduced-motion: reduce) { .tile.hinted { animation:none; } }
 
   .shield { background:#042f2e; border:1px solid #14b8a6; border-radius:12px; padding:12px; margin:12px 0; }
   .shield.warn { background:#451a03; border-color:var(--warn); }
   .shield .tag { font-size:.75rem; color:#99f6e4; }
   .shield.warn .tag { color:#fde68a; }
 
-  .pop-overlay { position:fixed; inset:0; background:rgba(2,6,23,.7); display:flex; align-items:center; justify-content:center; padding:16px; z-index:900; }
-  .popover { width:min(460px, 100%); max-height:100%; overflow-y:auto; background:var(--card); border:1px solid var(--line); border-radius:16px; padding:16px; }
+  /* 11/18: the lesson is a bottom sheet, so the office (and the object that just flipped) stays visible above it */
+  .pop-overlay { position:fixed; inset:0; display:flex; align-items:flex-end; justify-content:center; padding:0; z-index:900; overflow:hidden;
+                 background:linear-gradient(to bottom, rgba(2,6,23,0) 0%, rgba(2,6,23,.08) 35%, rgba(2,6,23,.5) 100%); }
+  .popover { width:100%; max-height:62%; overflow-y:auto; overscroll-behavior:contain; background:#24145e; border:3px solid rgba(255,255,255,.28); border-bottom:0;
+             border-radius:24px 24px 0 0; padding:12px 16px calc(14px + env(safe-area-inset-bottom)); box-shadow:0 -14px 40px rgba(5,0,25,.55); }
+  .popover::before { content:''; display:block; width:44px; height:5px; border-radius:99px; background:rgba(255,255,255,.35); margin:0 auto 8px; }
+  .popover h2 { font-size:1.15rem; margin:0 0 6px; }
+  .popover .shield { margin:8px 0; padding:10px 12px; }
+  .popover .shield p { margin:4px 0; font-size:.92rem; }
+  .popover .fixit { margin:8px 0; padding:10px; gap:6px; }
+  .popover .fixit .fix-opt { min-height:46px; padding:6px 12px; font-size:.92rem; }
+  .popover button { min-height:46px; } .popover button.nr-replay { min-height:46px !important; }   /* stays >= 44 px while the sheet slides in */
+  .popover .sheet-actions { position:sticky; bottom:-14px; z-index:2; margin:8px -16px -14px; padding:8px 16px 14px; background:linear-gradient(to bottom, rgba(36,20,94,.75), #24145e 30%); }
+  .pop-overlay.sheet-in { animation: sheet-fade .25s ease-out both; }
+  .pop-overlay.sheet-in .popover { animation: sheet-up .25s cubic-bezier(.2,.9,.3,1) both; }
+  @keyframes sheet-up { from { transform:translateY(100%); } to { transform:none; } }
+  @keyframes sheet-fade { from { background-color:transparent; opacity:.6; } to { opacity:1; } }
   .result-good { color:var(--good); } .result-bad { color:#fca5a5; }
   .hacked { background:#7f1d1d; border:2px solid var(--bad); border-radius:12px; padding:12px; margin:10px 0; font-weight:800; text-align:center; }
   .hacked .big { font-size:1.4rem; display:block; }
@@ -96,6 +91,87 @@
   .debrief-player ul { margin:6px 0; padding-left:18px; }
   .tutorial-btn { background:linear-gradient(90deg,#a78bfa,#ff4fa3); color:#fff; border:0; }
   pre.results { white-space:pre-wrap; background:#0b1222; border:1px solid var(--line); border-radius:10px; padding:10px; font-size:.8rem; overflow-wrap:anywhere; }
+
+  /* ---- 11/18 I-spy office (Wally: "more visual ... a dynamic ispy game where you can pan around") ---- */
+  .hunt .status { margin-bottom:6px; }
+  .hunt .status > .nr-bar, .hunt .first-hint > .nr-bar { width:auto; margin:0 0 0 auto; flex:0 0 auto; }
+  .hunt .hunt-top .nr-replay { font-size:0 !important; width:44px; padding:0 !important; }
+  .hunt .hunt-top .nr-replay::before { content:'🔁'; font-size:1.05rem; }
+  .hunt .hunt-top .nr-bar { position:relative; gap:0; }
+  .hunt .hunt-top .nr-badge { position:absolute; right:30px; top:-8px; width:24px; height:24px; font-size:.72rem; z-index:1; }
+  .hunt .turn-banner { flex:1 1 120px; font-size:1.02rem; padding:6px 10px; }
+  .hunt .timer { padding:6px 10px; font-size:1rem; }
+  .hunt-hud { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:0 0 6px; }
+  .found-pill { flex:1 1 150px; display:inline-flex; align-items:center; justify-content:center; gap:6px; min-height:44px; padding:6px 14px; border-radius:999px;
+                font-weight:900; font-size:1.02rem; color:#1b1446; background:linear-gradient(90deg,#84f06b,#22d3ee); box-shadow:0 4px 0 rgba(0,0,0,.18); }
+  .found-pill b { font-size:1.2rem; font-variant-numeric:tabular-nums; }
+  .found-pill.bump { animation: pill-bump .5s cubic-bezier(.2,1.6,.4,1); }
+  @keyframes pill-bump { 0% { transform:scale(1); } 40% { transform:scale(1.14); } 100% { transform:scale(1); } }
+  .hunt-hud .hint { flex:0 0 auto; padding:8px 14px; }
+  .hint.pulse:not(:disabled) { animation: hint-pulse 1.1s ease-in-out infinite; }
+  @keyframes hint-pulse { 0%,100% { box-shadow:0 0 0 0 rgba(255,210,63,0); } 50% { box-shadow:0 0 0 7px rgba(255,210,63,.6); } }
+  .streak-note { flex:0 0 auto; font-size:.8rem; font-weight:800; color:#ffd0da; background:rgba(255,92,122,.25); border-radius:999px; padding:4px 10px; }
+  .hunt .first-hint { margin:0 0 6px; padding:6px 10px; font-size:.92rem; line-height:1.25; }
+  .hunt .hunt-top .shield { margin:0 0 6px; padding:8px 58px 8px 12px; position:relative; font-size:.95rem; }
+  .hunt .hunt-top .shield > .nr-bar { position:absolute; right:6px; top:6px; width:auto; margin:0; }
+  .scene-wrap { position:relative; margin:0 0 8px; }
+  .scene-viewport { position:relative; height:clamp(280px, 52vh, 520px); overflow-x:auto; overflow-y:hidden; touch-action:pan-x;
+                    overscroll-behavior-x:contain; scrollbar-width:none; -ms-overflow-style:none; border-radius:18px;
+                    border:2px solid rgba(255,255,255,.25); background:#1a2438; cursor:grab; user-select:none; -webkit-user-select:none;
+                    -webkit-tap-highlight-color:transparent; box-shadow:inset 0 0 0 1px rgba(0,0,0,.2), 0 10px 28px rgba(5,0,25,.45); }
+  .scene-viewport::-webkit-scrollbar { display:none; }
+  .scene-viewport.dragging { cursor:grabbing; }
+  .scene-viewport:focus-visible { outline:3px solid var(--sun, #ffd23f); outline-offset:2px; }
+  .scene-world { position:relative; height:100%; margin:0 auto; }
+  .scene-world svg { position:absolute; inset:0; width:100%; height:100%; display:block; pointer-events:none; }
+  .scene-world.fallback .floor { position:absolute; inset:0; background-color:#1a2438;
+      background-image:linear-gradient(#ffffff10 1px, transparent 1px), linear-gradient(90deg, #ffffff10 1px, transparent 1px); background-size:28px 28px; }
+  .hotspot { position:absolute; transform:translate(-50%,-50%) !important; min-width:46px; min-height:46px; margin:0; padding:0 !important;
+             background:transparent !important; border:0 !important; border-radius:14px; box-shadow:none !important; filter:none !important;
+             color:#1b1446; cursor:inherit; -webkit-tap-highlight-color:transparent; }
+  .hotspot:focus-visible { outline:3px solid var(--sun, #ffd23f); outline-offset:2px; }
+  .hotspot:disabled { opacity:1; cursor:inherit; }
+  .hotspot[data-hinted="true"] { box-shadow:0 0 0 3px rgba(255,176,32,.95), 0 0 26px 8px rgba(255,176,32,.55) !important; animation: hs-glow 1s ease-in-out infinite alternate; }
+  @keyframes hs-glow { from { box-shadow:0 0 0 2px rgba(255,176,32,.6), 0 0 10px 2px rgba(255,176,32,.35) !important; } to { box-shadow:0 0 0 5px rgba(255,176,32,1), 0 0 30px 10px rgba(255,176,32,.6) !important; } }
+  .sr { position:absolute !important; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; border:0; }
+  .hs-badge { position:absolute; left:50%; top:4px; transform:translateX(-50%); padding:2px 8px; border-radius:999px; font-size:.72rem; font-weight:900;
+              line-height:1.3; white-space:nowrap; pointer-events:none; box-shadow:0 2px 6px rgba(0,0,0,.35); }
+  .hs-badge.ok { background:#16a34a; color:#fff; }
+  .hs-badge.fine { background:#cbd5e1; color:#334155; }
+  .hotspot.just-fixed .hs-badge { animation: badge-pop .6s cubic-bezier(.2,1.6,.4,1) both; }
+  @keyframes badge-pop { from { transform:translateX(-50%) scale(0); } to { transform:translateX(-50%) scale(1); } }
+  /* fallback (scene.js missing): visible labelled chips on a plain floor */
+  .hotspot.chip { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px; padding:6px !important; background:#fff !important;
+                  border:3px solid #c4b5fd !important; border-radius:16px; color:#1b1446; font-size:.68rem; font-weight:800; line-height:1.2; text-align:center; overflow:hidden; }
+  .hotspot.chip .ico { font-size:1.8rem; line-height:1; }
+  .hotspot.chip .lbl { display:-webkit-box; -webkit-line-clamp:4; -webkit-box-orient:vertical; overflow:hidden; overflow-wrap:anywhere; }
+  .hotspot.chip.found { background:linear-gradient(160deg,#d9ffcf,#84f06b) !important; border-color:#3fbf2a !important; }
+  .hotspot.chip.checked { background:#ece8ff !important; border-style:dashed !important; border-color:#a78bfa !important; color:#5b4a99; }
+  .hotspot.chip.just-fixed { animation: chip-flip .55s cubic-bezier(.2,1.4,.4,1); }
+  @keyframes chip-flip { 0% { transform:translate(-50%,-50%) rotateY(90deg) scale(.9); } 100% { transform:translate(-50%,-50%) rotateY(0) scale(1); } }
+  .pan-btn { position:absolute; top:50%; transform:translateY(-50%) !important; z-index:3; width:44px; min-width:44px; min-height:56px; height:56px; padding:0 !important;
+             border-radius:14px; border:2px solid rgba(255,255,255,.45); background:rgba(15,10,50,.62); color:#fff; font-size:1.7rem; font-weight:900; line-height:1; }
+  .pan-btn.left { left:6px; } .pan-btn.right { right:6px; }
+  .pan-btn.edge { opacity:.38; }
+  .miss-hint { position:absolute; left:50%; top:10px; transform:translateX(-50%); z-index:4; margin:0; padding:6px 14px; border-radius:999px; max-width:calc(100% - 120px);
+               background:rgba(15,10,50,.85); color:#fff; font-weight:800; font-size:.88rem; text-align:center; pointer-events:none; opacity:0; transition:opacity .35s ease; }
+  .miss-hint.show { opacity:1; }
+  #app.sheet-open::after { content:''; display:block; height:62vh; }   /* room to scroll the tapped object above the lesson sheet */
+  .pan-tip { margin:0 0 8px; font-size:.82rem; color:var(--muted); text-align:center; }
+  .hunt .what { margin:6px 0; }
+  /* win screen */
+  .win-screen { text-align:center; }
+  .win-title { font-size:1.7rem; margin:4px 0 6px; animation: nb-bounce-in .7s cubic-bezier(.2,1.6,.4,1) both; }
+  .win-scene { height:auto; aspect-ratio:2400 / 900; margin:8px 0; border-radius:14px; overflow:hidden; border:2px solid rgba(255,255,255,.25); position:relative; }
+  .win-scene svg { width:100%; height:100%; display:block; pointer-events:none; }
+  .win-fixes { list-style:none; margin:8px 0 0; padding:0; text-align:left; display:flex; flex-direction:column; gap:6px; }
+  .win-fixes li { display:flex; gap:10px; align-items:flex-start; padding:8px 10px; border-radius:12px; background:rgba(132,240,107,.14); border:1px solid rgba(132,240,107,.4);
+                  animation: nb-screen .4s ease-out both; }
+  .win-fixes li .ico { font-size:1.4rem; line-height:1.2; }
+  .win-fixes li { padding:6px 10px; }
+  .win-fixes li b { display:block; font-size:.78rem; font-weight:700; color:var(--muted); line-height:1.25; }
+  .win-fixes li .fix { display:block; font-size:.9rem; font-weight:800; color:#d9ffcf; line-height:1.3; }
+  @media (prefers-reduced-motion: reduce) { .hotspot[data-hinted="true"], .hint.pulse { animation:none; } }
 </style>
 <link rel="stylesheet" href="../../shared/theme.css">
 <link rel="stylesheet" href="../../shared/tutorial.css">
@@ -334,6 +410,7 @@ function passTurn() {
   state.turnNo = (state.turnNo || 0) + 1;
   state.hinted = null; state.hintText = null;
   state.turnStartedAt = now();
+  idleSince = now();
 }
 function finish(reason) { state.phase = 'leaderboard'; state.endReason = reason; state.popover = null; }
 
@@ -374,7 +451,8 @@ function tap(id) {
 }
 
 function dispatch(move) {
-  const prev = { phase: state.phase, popover: !!state.popover, hinted: state.hinted, fix: state.popover ? state.popover.fix : null };
+  const prev = { phase: state.phase, popover: !!state.popover, hinted: state.hinted, fix: state.popover ? state.popover.fix : null,
+                 found: state.found.slice() };
   switch (move.type) {
     case 'draft': state.namesDraft = move.text; return; // typing; no re-render
     case 'start': {
@@ -390,6 +468,7 @@ function dispatch(move) {
       state.found = []; state.fixed = []; state.checked = []; state.current = 0; state.turnNo = 0; state.hinted = null; state.hintText = null; state.popover = null;
       state.timeLeft = ROUND_SECONDS; state.turnLeft = TURN_SECONDS; state.lastTick = now(); state.turnStartedAt = now(); state.endReason = null;
       state.phase = 'scene';
+      sceneToken++;                       // a new round builds a fresh office (svg back to its risky look, pan at 0)
       break;
     }
     case 'tap': if (state.phase === 'scene' && !state.popover) tap(move.id); break;
@@ -461,6 +540,8 @@ function dispatch(move) {
       break;
     default: return;
   }
+  if (move.type === 'start' || move.type === 'tap' || move.type === 'hint' || move.type === 'closeLesson') idleSince = now();
+  animateIds = new Set(state.phase === 'scene' ? state.found.filter(id => !prev.found.includes(id)) : []);
   render();
   feedback(prev);
   if (window.Net) window.Net.changed();
@@ -469,9 +550,11 @@ function dispatch(move) {
 /* Sounds and effects after a move (never change state). */
 function feedback(prev) {
   const pop = state.popover;
+  state.found.filter(id => !prev.found.includes(id)).forEach(id => { if (state.phase === 'scene') flipFixed(id); });
   if (pop && !prev.popover) {
+    revealAboveSheet(pop.tile);
     if (pop.correct) {
-      sfx('correct'); fx('pop', '[data-testid="lesson-result"]'); fx('confetti', '[data-testid="lesson-result"]', 26);
+      fx('pop', '[data-testid="lesson-result"]');   // the sound is Sfx.fix() from flipFixed
     } else {
       wrongFull(); fx('shake', '[data-testid="lesson-popover"]');
     }
@@ -480,10 +563,12 @@ function feedback(prev) {
   if (pop && prev.fix == null && pop.fix != null) {
     if (pop.fix === 0) { sfx('correct'); fx('confetti', '[data-testid="fix-result"]', 20); } else { sfx('wrong'); fx('shake', '[data-testid="fix-result"]'); }
   }
-  if (state.hinted && state.hinted !== prev.hinted) { sfx('go'); fx('glow', '[data-hinted="true"]'); }
+  if (!pop && prev.popover && state.phase === 'scene') restoreAfterSheet();
+  if (state.hinted && state.hinted !== prev.hinted) { sfx('go'); fx('glow', '[data-hinted="true"]'); Pan.center(state.hinted); }
   if (state.phase === 'leaderboard' && prev.phase === 'scene') {
-    if (state.endReason === 'time') sfx('wrong');
-    setTimeout(() => { sfx('win'); fx('confetti', '[data-testid="winner-banner"]', 80); }, state.endReason === 'time' ? 350 : 0);
+    restoreAfterSheet(true);                     // the results start at the top
+    if (state.endReason === 'all') { fx('confetti', null, 80); sfx('win'); }   // win screen: once, on first entry
+    else { sfx('wrong'); setTimeout(() => { sfx('win'); fx('confetti', '[data-testid="winner-banner"]', 80); }, 350); }
   }
 }
 
@@ -527,17 +612,262 @@ function updateTimer() {
   el.classList.toggle('low', state.timeLeft <= 15);
   const tc = app.querySelector('[data-testid="turn-clock"]');
   if (tc && TURN_SECONDS) { const t = Math.ceil(state.turnLeft); tc.textContent = '⏳ ' + t + ' s'; tc.classList.toggle('low', t <= 5); }
+  const hb = app.querySelector('[data-testid="hint-btn"]');
+  if (hb) hb.classList.toggle('pulse', state.phase === 'scene' && !state.popover && !hb.disabled && now() - idleSince > 12000);
 }
 
-function tileButton(id) {
-  const t = TILE[id];
+/* ------------------------------------------------------------------ *
+ * 11/18 I-spy office (Wally: "Instead of a card game it should be more visual ... a dynamic ispy game where you
+ * can pan around ... When you click it should change it to the correct state ... with an animation and sound
+ * effect"). The office is one wide picture (scene.js, window.HuntScene: svg markup + a box per spot) inside a
+ * viewport that pans sideways (finger, mouse drag with momentum, arrow keys, chevrons). Every spot is an
+ * invisible button laid over its object; a found risk flips to its safe look (HuntScene.setFixed) with Sfx.fix()
+ * and confetti. If scene.js is missing the office falls back to a plain floor with labelled chips, still pannable.
+ * ------------------------------------------------------------------ */
+let sceneToken = 0, sceneBuilt = null, sceneBroken = false;
+let applied = new Set(), appliedHint = null, animateIds = new Set(), idleSince = now(), lastPopKey = null;
+function sceneApi() {
+  const s = window.HuntScene;
+  return !sceneBroken && s && typeof s.html === 'function' && s.spots && typeof s.setFixed === 'function' ? s : null;
+}
+function sceneW() { const s = sceneApi(); return (s && Number(s.W)) || 2400; }
+function sceneH() { const s = sceneApi(); return (s && Number(s.H)) || 900; }
+function sceneSvg() { return app.querySelector('.scene-world > svg'); }
+function fallbackBox(i) { const row = i < 8 ? 0 : 1, col = i % 8; return { x: 24 + col * 297, y: row ? 480 : 110, w: 264, h: 310 }; }
+function spotBox(id) {
+  const s = sceneApi(), b = s && s.spots[id];
+  if (b && isFinite(b.x) && isFinite(b.y) && b.w > 0 && b.h > 0) return { x: +b.x, y: +b.y, w: +b.w, h: +b.h, chip: false };
+  return Object.assign(fallbackBox(Math.max(0, state.layout.indexOf(id))), { chip: true });
+}
+function pct(v, total) { return (v / total * 100).toFixed(3) + '%'; }
+function hotspotButton(id) {
+  const t = TILE[id], b = spotBox(id), W = b.chip ? 2400 : sceneW(), H = b.chip ? 900 : sceneH();
   const found = state.found.includes(id), checked = state.checked.includes(id), hinted = state.hinted === id;
-  const cls = 'tile' + (found ? ' found' : '') + (checked ? ' decoy-checked' : '') + (hinted ? ' hinted' : '');
-  const mark = found ? '<span class="mark">' + ((state.fixed || []).includes(id) ? '🛠️ fixed' : '✅ risk found') + '</span>' : checked ? '<span class="mark">👍 safe</span>' : '';
-  return '<button class="' + cls + '" data-testid="tile" data-tile-id="' + id + '" data-risk="' + (t.risk ? 'true' : 'false') + '"' +
-    (found ? ' data-found="true"' : '') + (hinted ? ' data-hinted="true"' : '') +
-    ' data-action="tap" aria-label="' + esc(t.label) + (found ? ', risk found' : checked ? ', safe' : '') + '"' +
-    (found || checked ? ' disabled' : '') + '><span class="ico" aria-hidden="true">' + t.icon + '</span><span>' + esc(t.label) + '</span>' + mark + '</button>';
+  const style = 'left:' + pct(b.x + b.w / 2, W) + ';top:' + pct(b.y + b.h / 2, H) + ';width:' + pct(b.w, W) + ';height:' + pct(b.h, H);
+  return '<button class="hotspot' + (b.chip ? ' chip' : '') + (found ? ' found' : '') + (checked ? ' checked' : '') + '" style="' + style + '"' +
+    ' data-testid="tile" data-tile-id="' + id + '" data-risk="' + (t.risk ? 'true' : 'false') + '"' +
+    (found ? ' data-found="true"' : '') + (hinted ? ' data-hinted="true"' : '') + ' data-action="tap" data-sfx="none"' +
+    ' aria-label="' + esc(t.label) + (found ? ', risk fixed' : checked ? ', safe' : '') + '"' + (found || checked ? ' disabled' : '') + '>' +
+    (b.chip ? '<span class="ico" aria-hidden="true">' + t.icon + '</span><span class="lbl" aria-hidden="true">' + esc(t.label) + '</span>' : '') +
+    '<span class="sr">' + esc(t.label) + '</span>' +
+    (found ? '<span class="hs-badge ok">✓ fixed</span>' : checked ? '<span class="hs-badge fine">fine</span>' : '') + '</button>';
+}
+
+/* Panning: native horizontal scroll (touch, edge clamping) + mouse/pen drag with momentum, arrow keys, wheel, chevrons. */
+const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const Pan = {
+  vp: null, world: null, ro: null, drag: null, raf: 0, dragEndAt: 0, lastW: 0,
+  max() { return this.vp ? Math.max(0, this.vp.scrollWidth - this.vp.clientWidth) : 0; },
+  width() { return this.vp ? this.vp.clientWidth : 0; },
+  attach(vp, world) {
+    if (this.ro) { try { this.ro.disconnect(); } catch (e) { /* ignore */ } this.ro = null; }
+    this.stop(); this.vp = vp; this.world = world; this.drag = null; this.lastW = 0;
+    this.size();
+    if (window.ResizeObserver) { this.ro = new ResizeObserver(() => this.size()); this.ro.observe(vp); }
+    vp.addEventListener('pointerdown', e => {
+      this.dragEndAt = 0;
+      if (e.pointerType === 'touch' || e.button !== 0) return;  // touch pans natively
+      this.stop();
+      this.drag = { id: e.pointerId, x0: e.clientX, left: vp.scrollLeft, moved: false, pts: [{ t: performance.now(), x: e.clientX }] };
+    });
+    vp.addEventListener('pointermove', e => {
+      const d = this.drag;
+      if (!d || e.pointerId !== d.id) return;
+      const dx = e.clientX - d.x0;
+      if (!d.moved) {
+        if (Math.abs(dx) < 6) return;
+        d.moved = true; vp.classList.add('dragging');
+        try { vp.setPointerCapture(e.pointerId); } catch (err) { /* ignore */ }
+      }
+      vp.scrollLeft = d.left - dx;
+      const t = performance.now();
+      d.pts.push({ t, x: e.clientX });
+      while (d.pts.length > 2 && t - d.pts[0].t > 80) d.pts.shift();
+      e.preventDefault();
+    });
+    const up = e => {
+      const d = this.drag;
+      if (!d || e.pointerId !== d.id) return;
+      this.drag = null; vp.classList.remove('dragging');
+      if (!d.moved) return;
+      this.dragEndAt = performance.now();           // the click that ends a drag is not a tap
+      const a = d.pts[0], b = d.pts[d.pts.length - 1], dt = b.t - a.t;
+      if (e.type === 'pointerup' && dt > 0 && performance.now() - b.t < 100 && !reducedMotion()) this.fling(Math.max(-45, Math.min(45, -(b.x - a.x) / dt * 16.7)));
+      this.edges();
+    };
+    vp.addEventListener('pointerup', up);
+    vp.addEventListener('pointercancel', up);
+    vp.addEventListener('keydown', e => {
+      if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+      e.preventDefault();
+      this.by(e.key === 'ArrowLeft' ? -160 : 160);
+    });
+    vp.addEventListener('wheel', e => {           // a plain mouse wheel pans the office sideways until an edge
+      if (e.ctrlKey || Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const next = Math.max(0, Math.min(this.max(), vp.scrollLeft + e.deltaY));
+      if (next === vp.scrollLeft) return;
+      e.preventDefault(); this.stop(); vp.scrollLeft = next;
+    }, { passive: false });
+    vp.addEventListener('scroll', () => this.edges(), { passive: true });
+    this.edges();
+  },
+  size() {
+    const vp = this.vp, world = this.world;
+    if (!vp || !vp.isConnected) return;
+    const h = vp.clientHeight;
+    if (!h) return;
+    const w = Math.round(h * sceneW() / sceneH()), frac = this.max() > 0 ? vp.scrollLeft / this.max() : 0;
+    world.style.height = h + 'px';
+    world.style.width = w + 'px';
+    if (this.lastW && this.lastW !== w) vp.scrollLeft = Math.round(frac * this.max()); // keep the same spot in view
+    this.lastW = w;
+    this.edges();
+  },
+  edges() {
+    const vp = this.vp;
+    if (!vp || !vp.isConnected) return;
+    const wrap = vp.parentNode, l = wrap.querySelector('[data-testid="btn-pan-left"]'), r = wrap.querySelector('[data-testid="btn-pan-right"]');
+    if (l) l.classList.toggle('edge', vp.scrollLeft <= 1);
+    if (r) r.classList.toggle('edge', vp.scrollLeft >= this.max() - 1);
+  },
+  by(dx) { if (!this.vp) return; this.stop(); this.vp.scrollBy({ left: dx, behavior: reducedMotion() ? 'auto' : 'smooth' }); },
+  to(x, smooth) {
+    if (!this.vp) return;
+    this.stop();
+    const left = Math.max(0, Math.min(this.max(), Math.round(Number(x) || 0)));
+    if (smooth && !reducedMotion()) this.vp.scrollTo({ left, behavior: 'smooth' }); else this.vp.scrollLeft = left;
+  },
+  center(id) {
+    if (!this.vp || !this.world || !TILE[id]) return;
+    const b = spotBox(id), W = b.chip ? 2400 : sceneW();
+    this.to((b.x + b.w / 2) / W * this.world.offsetWidth - this.vp.clientWidth / 2, true);
+  },
+  fling(v) {
+    this.stop();
+    const vp = this.vp;
+    const step = () => {
+      if (!vp.isConnected || Math.abs(v) < 0.3) { this.raf = 0; return; }
+      const before = vp.scrollLeft;
+      vp.scrollLeft = before + v;
+      v *= 0.94;
+      if (Math.abs(vp.scrollLeft - before) < 0.01 && Math.abs(v) < 1) { this.raf = 0; return; }
+      if (vp.scrollLeft <= 0 || vp.scrollLeft >= this.max()) { this.raf = 0; return; }
+      this.raf = requestAnimationFrame(step);
+    };
+    this.raf = requestAnimationFrame(step);
+  },
+  stop() { if (this.raf) cancelAnimationFrame(this.raf); this.raf = 0; },
+  wasDrag() { return this.dragEndAt && performance.now() - this.dragEndAt < 350; },
+  state() { const vp = this.vp && this.vp.isConnected ? this.vp : null; return { x: vp ? vp.scrollLeft : 0, max: this.max(), width: vp ? vp.clientWidth : 0 }; }
+};
+window.addEventListener('resize', () => Pan.size());
+
+/* Re-applies found / hinted looks to the live svg without animation (renders, host transfer). */
+function syncScene() {
+  const s = sceneApi(), svg = sceneSvg();
+  if (!s || !svg) return;
+  state.found.forEach(id => {
+    if (applied.has(id) || animateIds.has(id)) return;
+    try { s.setFixed(svg, id, false); } catch (e) { /* scene art is optional */ }
+    applied.add(id);
+  });
+  const h = state.phase === 'scene' ? state.hinted || null : null;
+  if (h !== appliedHint && typeof s.setHint === 'function') {
+    try { if (appliedHint) s.setHint(svg, appliedHint, false); if (h) s.setHint(svg, h, true); } catch (e) { /* ignore */ }
+  }
+  appliedHint = h;
+}
+/* A newly found risk: the object animates to its safe look, Sfx.fix(), confetti from the spot, the counter bumps. */
+function flipFixed(id) {
+  const s = sceneApi(), svg = sceneSvg(), el = app.querySelector('.hotspot[data-tile-id="' + id + '"]');
+  if (s && svg) { try { s.setFixed(svg, id, true); } catch (e) { /* ignore */ } }
+  applied.add(id); animateIds.delete(id);
+  sfx('fix');
+  if (el) { el.classList.add('just-fixed'); fx('confetti', el, 14); }
+  const pill = app.querySelector('[data-testid="found-progress"]');
+  if (pill) { pill.classList.remove('bump'); void pill.offsetWidth; pill.classList.add('bump'); }
+}
+/* Built once per round: the svg goes in, the world gets its size, the pan starts at the left edge. */
+function mountScene() {
+  const vp = app.querySelector('.scene-viewport'), world = app.querySelector('.scene-world');
+  if (!vp || !world) return true;
+  applied = new Set(); appliedHint = null;
+  const s = sceneApi();
+  if (s) {
+    try {
+      world.insertAdjacentHTML('afterbegin', s.html());
+      const svg = sceneSvg();
+      if (!svg) throw new Error('no svg');
+      if (typeof s.reset === 'function') s.reset(svg);
+    } catch (e) { sceneBroken = true; return false; }   // broken art: rebuild with the fallback floor
+  }
+  Pan.attach(vp, world);
+  vp.scrollLeft = 0;
+  syncScene();
+  return true;
+}
+/* Same round: only the HUD, the hotspots' states and the lesson sheet change; the svg and the pan position stay. */
+function updateScene(doc) {
+  const sec = app.querySelector('[data-testid="scene-screen"]'), nsec = doc.body.querySelector('[data-testid="scene-screen"]');
+  ['top', 'bottom'].forEach(part => {
+    const cur = sec.querySelector('[data-part="' + part + '"]'), nu = nsec.querySelector('[data-part="' + part + '"]');
+    if (cur && nu) cur.replaceChildren(...Array.from(nu.childNodes));
+  });
+  const world = sec.querySelector('.scene-world');
+  nsec.querySelectorAll('.hotspot').forEach(nb => {
+    const ob = world.querySelector('.hotspot[data-tile-id="' + nb.dataset.tileId + '"]');
+    if (!ob) world.appendChild(nb);
+    else if (ob.outerHTML.replace(/ just-fixed/, '') !== nb.outerHTML) ob.replaceWith(nb);
+  });
+  const old = app.querySelector('.pop-overlay'), nov = doc.body.querySelector('.pop-overlay');
+  if (old) old.remove();
+  if (nov) { if (popKey() !== lastPopKey) nov.classList.add('sheet-in'); app.appendChild(nov); }
+}
+function popKey() { const p = state.popover; return p ? p.tile + ':' + p.player + ':' + (state.found.length + state.checked.length) : null; }
+
+/* Misclick on the empty office: a gentle shake, a soft thup, a hint line that fades. No state change. */
+let missTimer = null;
+function missTap() {
+  if (state.phase !== 'scene' || state.popover) return;
+  idleSince = now();
+  const vp = app.querySelector('.scene-viewport'), msg = app.querySelector('[data-testid="miss-hint"]');
+  const left = vp ? vp.scrollLeft : 0;
+  fx('shake', vp);
+  if (vp) vp.scrollLeft = left;
+  sfx('miss');
+  if (msg) {
+    msg.textContent = 'Nothing risky there, keep looking.';
+    msg.classList.add('show');
+    clearTimeout(missTimer);
+    missTimer = setTimeout(() => msg.classList.remove('show'), 1500);
+  }
+}
+/* The lesson sheet covers the lower part of the screen: scroll so the object that was just tapped sits above it. */
+let sheetRestore = null;
+function pageScroller() {
+  const b = document.body;
+  try { if (getComputedStyle(b).overflowY !== 'visible' && b.scrollHeight > b.clientHeight) return b; } catch (e) { /* ignore */ }
+  return document.scrollingElement || document.documentElement;
+}
+function revealAboveSheet(id) {
+  const el = app.querySelector('.hotspot[data-tile-id="' + id + '"]'), ov = app.querySelector('.pop-overlay'), sheet = ov && ov.querySelector('.popover');
+  if (!el || !sheet) return;
+  app.classList.add('sheet-open');
+  const sc = pageScroller();
+  if (sheetRestore == null) sheetRestore = sc.scrollTop;
+  const r = el.getBoundingClientRect(), o = ov.getBoundingClientRect();
+  const top = o.top + 8, sheetTop = o.top + ov.clientHeight - sheet.offsetHeight;   // offsetHeight ignores the slide-in transform
+  const want = top + Math.max(0, (sheetTop - top) * 0.5);
+  const delta = r.top + r.height / 2 - want;
+  if (Math.abs(delta) > 4 && sheetTop - top > 60) sc.scrollTo({ top: Math.max(0, sc.scrollTop + delta), behavior: reducedMotion() ? 'auto' : 'smooth' });
+}
+function restoreAfterSheet(toTop) {
+  app.classList.remove('sheet-open');
+  const y = sheetRestore;
+  sheetRestore = null;
+  // no smooth scroll here: the sheet closing is the motion, and the next tap target holds still
+  if (toTop) { try { document.body.scrollTop = 0; document.documentElement.scrollTop = 0; } catch (e) { /* ignore */ } }
+  else if (y != null) pageScroller().scrollTop = y;
 }
 
 function popoverView() {
@@ -550,13 +880,14 @@ function popoverView() {
   const nextSay = done ? 'Tap See leaderboard.' : pop.passes ? 'Pass to ' + next.name + '.' : 'Keep hunting, ' + player.name + '.';
   let h = '<div class="pop-overlay"><div class="popover" role="dialog" aria-modal="true" aria-label="Lesson" data-testid="lesson-popover" data-correct="' + pop.correct + '"' +
     nar(popSay, { say: (pop.hacked ? player.name + ', you got hacked. ' : '') + nextSay, now: true, key: 'pop:' + t.id, label: 'Shield\'s lesson' }) + '>';
-  h += '<h2 class="' + (pop.correct ? 'result-good' : 'result-bad') + '" data-testid="lesson-result">' + t.icon + ' ' +
-    (pop.correct ? 'Risk found! +' + SCORE.find : 'Decoy, that one is safe') + '</h2>' +
+  h += '<h2 class="' + (pop.correct ? 'result-good' : 'result-bad') + '" data-testid="lesson-result">' +
+    (pop.correct ? (pop.fix != null && FIXES[pop.tile] ? '✅ Fixed: ' + esc(FIXES[pop.tile][0]) : '✅ Risk fixed! +' + SCORE.find + ' · ' + t.icon)
+      : t.icon + ' That one is fine: a decoy') + '</h2>' +
     (pop.run >= 2 ? '<p class="run" data-testid="run-banner">🔥 ' + esc(player.name) + ' is on fire: ' + pop.run + ' risks in a row!</p>' : '');
   if (pop.fixOrder) {
     const opts = FIXES[pop.tile];
     if (pop.fix == null) {
-      h += '<div class="fixit" data-testid="fix-it"><div class="tag">🛠️ Fix it for +' + SCORE.fix + ': what do you do?</div>' +
+      h += '<div class="fixit" data-testid="fix-it"><div class="tag">🛠️ Bonus +' + SCORE.fix + ': what is the safe fix?</div>' +
         pop.fixOrder.map((k, i) => '<button class="fix-opt" data-testid="fix-option" data-action="fix" data-i="' + i + '">' + esc(opts[k]) + '</button>').join('') + '</div>';
     } else {
       h += '<div class="fixit ' + (pop.fix === 0 ? 'ok' : 'bad') + '" data-testid="fix-result" data-correct="' + (pop.fix === 0) + '">' +
@@ -572,9 +903,60 @@ function popoverView() {
   if (pop.lesson.warning) {
     h += '<div class="shield warn" role="alert" data-testid="shield-warning"><div class="tag">🛡️ Shield nudge · prototype, scripted agent</div>' + esc(pop.lesson.warning) + '</div>';
   }
-  h += '<div class="row"><button class="primary" data-testid="btn-lesson-ok" data-action="closeLesson">' +
+  h += '<div class="row sheet-actions"><button class="primary" data-testid="btn-lesson-ok" data-action="closeLesson">' +
     (done ? '🏆 See leaderboard' : pop.passes ? '👉 Pass to ' + esc(next.name) : '🔎 Keep hunting, ' + esc(player.name)) + '</button></div></div></div>';
   return h;
+}
+
+function sceneTop() {
+  const p = state.players[state.current];
+  const hintBlocked = !Shield.beforeAction(state.current, 'hint', null).allow;
+  const first = state.found.length === 0 && state.checked.length === 0 && !state.hinted;
+  return '<div class="status"' + nar('_ turn', { say: p.name + ', your turn.', key: 'turn:' + state.turnNo, label: 'whose turn it is' }) + '><div class="turn-banner" data-testid="turn-banner" data-player="' + esc(p.name) + '">🎯 ' + esc(p.name) + '\'s turn' +
+      (TURN_SECONDS ? ' <span class="turn-clock' + (state.turnLeft <= 5 ? ' low' : '') + '" data-testid="turn-clock">⏳ ' + Math.ceil(state.turnLeft) + ' s</span>' : '') + '</div>' +
+    '<div class="timer' + (state.timeLeft <= 15 ? ' low' : '') + '" data-testid="timer" data-seconds="' + Math.ceil(state.timeLeft) + '" aria-label="Time left">' + timerText() + '</div></div>' +
+    '<div class="hunt-hud"><span class="found-pill" data-testid="found-progress">🔎 <b>' + state.found.length + '/' + RISK_COUNT + '</b> risks fixed</span>' +
+    (p.streak === 1 ? '<span class="streak-note" title="One more wrong tap in a row means hacked">⚠️ 1 wrong</span>' : '') +
+    '<button class="hint' + (!hintBlocked && now() - idleSince > 12000 ? ' pulse' : '') + '" data-testid="hint-btn" data-action="hint"' + (hintBlocked ? ' disabled' : '') + '>' +
+    (Shield.mode === 'off' ? '🛡️ Shield off' : p.hintUsed ? '🛡️ Hint used' : '🛡️ Hint -50') + '</button></div>' +
+    (first ? '<p class="first-hint" data-testid="first-move-hint"' + nar('_', { say: 'First move, ' + p.name + ': tap any spot in the office that looks like a security risk.', auto: false, label: 'first move' }) + '><span class="arrow">👇</span> ' + esc(p.name) + ': drag the office sideways and tap anything that looks risky.</p>' : '') +
+    (state.hintText ? '<div class="shield" data-testid="agent-hint"' + nar(state.hintSay || 'hint', { label: 'Shield hint' }) + '><div class="tag">🛡️ Shield hint · prototype, scripted agent</div>' + esc(state.hintText) + '</div>' : '');
+}
+function sceneStage() {
+  const art = !!sceneApi();
+  return '<div class="scene-wrap" data-part="stage">' +
+    '<div class="scene-viewport" data-testid="scene" role="group" aria-label="Northbridge office" tabindex="0">' +
+      '<div class="scene-world' + (art ? '' : ' fallback') + '" data-testid="scene-world">' + (art ? '' : '<div class="floor" aria-hidden="true"></div>') +
+      state.layout.map(hotspotButton).join('') + '</div></div>' +
+    '<button class="pan-btn left" data-testid="btn-pan-left" data-pan="-1" data-sfx="none" aria-label="Pan the office left">‹</button>' +
+    '<button class="pan-btn right" data-testid="btn-pan-right" data-pan="1" data-sfx="none" aria-label="Pan the office right">›</button>' +
+    '<p class="miss-hint" data-testid="miss-hint" role="status"></p></div>';
+}
+function sceneBottom() {
+  return '<p class="pan-tip">👈 drag, swipe or use the arrow keys to look around 👉</p>' +
+    (state.what ? '<p class="what" data-testid="what-happened"' + nar('_', { say: state.what, auto: false, label: 'what just happened' }) + '>💡 ' + esc(state.what) + '</p>' : '') +
+    scoreStrip(state.current) +
+    '<p class="nr-office small" data-testid="office-narration"' + nar('office ' + state.layout.filter(id => !state.found.includes(id) && !state.checked.includes(id)).map(id => 'tile-' + id).join(' '),
+      { auto: false, key: 'office', label: 'read every spot in the office aloud' }) + '>🔊 Need it read out? Replay reads every spot still in play.</p>' +
+    '<p class="muted small"' + nar('rules', { auto: false, label: 'scoring' }) + '>+150 per risk you fix · +50 for the right fix · -50 for your one hint · two decoys in a row resets your score to 0.</p>' +
+    '<p>' + shieldBadge() + '</p>';
+}
+function winScreen() {
+  return '<section class="panel win-screen" data-testid="win-screen"><h2 class="win-title">🏆 All ' + RISK_COUNT + ' risks fixed!</h2>' +
+    '<p class="small">The Northbridge office is safe again. Here is everything your team fixed:</p>' +
+    (sceneApi() ? '<div class="win-scene" aria-hidden="true"></div>' : '') +
+    '<ul class="win-fixes" data-testid="win-fixes">' + state.found.map((id, i) => '<li data-testid="win-fix" style="animation-delay:' + (i * 70) + 'ms"><span class="ico" aria-hidden="true">' + TILE[id].icon +
+      '</span><span><b>' + esc(TILE[id].label) + '</b><span class="fix">✅ ' + esc(FIXES[id] ? FIXES[id][0] : TILE[id].habit) + '</span></span></li>').join('') + '</ul></section>';
+}
+/* The win screen shows the whole office, every risk in its fixed look. */
+function mountWinScene() {
+  const box = app.querySelector('.win-scene'), s = sceneApi();
+  if (!box || !s) return;
+  try {
+    box.innerHTML = s.html();
+    const svg = box.querySelector('svg');
+    if (svg) { if (typeof s.reset === 'function') s.reset(svg); state.found.forEach(id => s.setFixed(svg, id, false)); }
+  } catch (e) { box.remove(); }
 }
 
 function view() {
@@ -582,39 +964,22 @@ function view() {
   if (state.phase === 'setup') {
     h += '<section data-testid="setup-screen"><h1>🔎 First Week Hunt</h1>' +
       '<div class="nr-intro" data-testid="setup-intro"' + nar('setup setup-go', { label: 'how this game works' }) + '>' +
-      '<p class="goal" data-testid="game-goal">🎯 Goal: find the ' + RISK_COUNT + ' hidden security risks in the office before the clock runs out.</p>' +
-      '<div class="how-row" aria-label="Quick rules"><span>👆 Tap risky spots</span><span>✅ Risk = +150, go again</span><span>😬 Safe spot = next player</span><span>💀 2 wrong in a row = hacked</span><span>🛡️ 1 hint each</span></div>' +
+      '<p class="goal" data-testid="game-goal">🎯 Goal: pan the office with a finger, the mouse or the arrow keys; tap a risk to fix it; ' + RISK_COUNT + ' to find.</p>' +
+      '<div class="how-row" aria-label="Quick rules"><span>👀 Pan around the office</span><span>👆 Tap a risk = it gets fixed, +150, go again</span><span>😬 Safe thing = next player</span><span>💀 2 wrong in a row = hacked</span><span>🛡️ 1 hint each</span></div>' +
       '<div class="row"><button class="tutorial-btn" data-testid="btn-tutorial" data-action="tutorial">🎬 How to play (30 s, with voice)</button></div>' +
-      '<p>Your first week at Northbridge Co. The office hides <b>' + RISK_COUNT + ' security risks</b> among safe look-alikes. Take turns tapping spots: a find keeps your turn, a decoy passes it, and two decoys in a row means you got hacked.</p></div>' +
+      '<p>Your first week at Northbridge Co. The office hides <b>' + RISK_COUNT + ' security risks</b> among safe look-alikes. Look around and take turns tapping: a real risk gets fixed on the spot and keeps your turn, a decoy passes it, and two decoys in a row means you got hacked. Fix all ' + RISK_COUNT + ' to win.</p></div>' +
       '<div class="panel"><h2>Players (2 to 6)</h2>' + Roster.view(roster) +
       '<p id="setup-help" class="muted small">' + ROUND_SECONDS + ' seconds on the clock for the whole group. Pass the device (or share your screen) when the turn changes.</p>' +
       (state.error ? '<p class="error" role="alert" data-testid="setup-error"' + nar('_', { say: state.error, now: true }) + '>' + esc(state.error) + '</p>' : '') +
       '<div class="row"><button class="primary" data-testid="btn-start" data-action="start">🚀 Start hunt</button>' + (window.Net ? window.Net.button() : '') + '</div></div>' +
       '<p>' + shieldBadge() + '</p></section>';
   } else if (state.phase === 'scene') {
-    const p = state.players[state.current];
-    const hintBlocked = !Shield.beforeAction(state.current, 'hint', null).allow;
-    h += '<section data-testid="scene-screen">' +
-      '<div class="status"' + nar('_ turn', { say: p.name + ', your turn.', key: 'turn:' + state.turnNo, label: 'whose turn it is' }) + '><div class="turn-banner" data-testid="turn-banner" data-player="' + esc(p.name) + '">🎯 ' + esc(p.name) + '\'s turn' +
-        (TURN_SECONDS ? ' <span class="turn-clock' + (state.turnLeft <= 5 ? ' low' : '') + '" data-testid="turn-clock">⏳ ' + Math.ceil(state.turnLeft) + ' s</span>' : '') + '</div>' +
-      '<div class="timer' + (state.timeLeft <= 15 ? ' low' : '') + '" data-testid="timer" data-seconds="' + Math.ceil(state.timeLeft) + '" aria-label="Time left">' + timerText() + '</div></div>' +
-      '<p class="small"><span data-testid="found-progress">Risks found: ' + state.found.length + '/' + RISK_COUNT + '</span>' +
-      (p.streak === 1 ? ' · <span class="result-bad">one wrong tap so far</span>' : '') + '</p>' +
-      scoreStrip(state.current) +
-      (state.what ? '<p class="what" data-testid="what-happened"' + nar('_', { say: state.what, auto: false, label: 'what just happened' }) + '>💡 ' + esc(state.what) + '</p>' : '') +
-      (state.found.length === 0 && state.checked.length === 0 && !state.hinted
-        ? '<p class="first-hint" data-testid="first-move-hint"' + nar('_', { say: 'First move, ' + p.name + ': tap any spot in the office that looks like a security risk.', auto: false, label: 'first move' }) + '><span class="arrow">👇</span> First move, ' + esc(p.name) + ': tap any spot in the office that looks like a security risk.</p>' : '') +
-      (state.hintText ? '<div class="shield" data-testid="agent-hint"' + nar(state.hintSay || 'hint', { label: 'Shield hint' }) + '><div class="tag">🛡️ Shield hint · prototype, scripted agent</div>' + esc(state.hintText) + '</div>' : '') +
-      '<p class="nr-office small" data-testid="office-narration"' + nar('office ' + state.layout.filter(id => !state.found.includes(id) && !state.checked.includes(id)).map(id => 'tile-' + id).join(' '),
-        { auto: false, key: 'office', label: 'read every spot in the office aloud' }) + '>🔊 Need it read out? Replay reads every spot still in play.</p>' +
-      '<div class="office' + (state.found.length === 0 && state.checked.length === 0 && !state.hinted ? ' hint-pulse' : '') + '" data-testid="scene" role="group" aria-label="Northbridge office">' + state.layout.map(tileButton).join('') + '</div>' +
-      '<div class="row" style="margin-top:12px"><button class="hint" data-testid="hint-btn" data-action="hint"' + (hintBlocked ? ' disabled' : '') + '>' +
-      (Shield.mode === 'off' ? '🛡️ Shield is off' : p.hintUsed ? '🛡️ Hint used' : '🛡️ Shield hint (-50, once each)') + '</button></div>' +
-      '<p class="muted small"' + nar('rules', { auto: false, label: 'scoring' }) + '>+150 per risk · -50 for your one hint · two decoys in a row resets your score to 0.</p>' +
-      '<p>' + shieldBadge() + '</p></section>';
+    h += '<section data-testid="scene-screen" class="hunt"><div class="hunt-top" data-part="top">' + sceneTop() + '</div>' + sceneStage() +
+      '<div class="hunt-bottom" data-part="bottom">' + sceneBottom() + '</div></section>';
     if (state.popover) h += popoverView();
   } else if (state.phase === 'leaderboard') {
     const hidden = unfoundRisks();
+    if (state.endReason === 'all') h += winScreen();
     h += '<section class="panel" data-testid="leaderboard"' + nar((state.endReason === 'time' ? 'end-time' : 'end-all') + ' _ board' + (hidden.length ? ' still ' + hidden.map(id => 'tile-' + id).join(' ') : ''),
       { say: boardSay(), label: 'the leaderboard' }) + '>' + winnerBanner() + '<h2>🏆 Leaderboard</h2>' +
       '<p data-testid="found-count">Risks found: ' + state.found.length + '/' + RISK_COUNT + '</p>' +
@@ -664,8 +1029,24 @@ let lastPhase = null;
 function render() {
   if (window.Net && window.Net.isPlayer()) return; // a phone in room mode shows only its player view
   const doc = new DOMParser().parseFromString('<body>' + view() + '</body>', 'text/html');
-  app.replaceChildren(...Array.from(doc.body.childNodes));
-  if (state.phase !== lastPhase && app.firstElementChild) app.firstElementChild.classList.add('screen-in');
+  if (state.phase === 'scene' && sceneBuilt === sceneToken && app.querySelector('[data-testid="scene-screen"] .scene-world')) {
+    updateScene(doc);              // same round: keep the svg, its animations and the pan position
+  } else {
+    app.replaceChildren(...Array.from(doc.body.childNodes));
+    if (state.phase !== lastPhase && app.firstElementChild) app.firstElementChild.classList.add('screen-in');
+    if (state.phase !== lastPhase && lastPhase !== null) { try { document.body.scrollTop = 0; document.documentElement.scrollTop = 0; } catch (e) { /* ignore */ } }
+    if (state.phase === 'scene') {
+      if (!mountScene()) { sceneBuilt = null; render(); return; }   // scene.js art failed: rebuild on the fallback floor
+      sceneBuilt = sceneToken;
+      const ov = app.querySelector('.pop-overlay');
+      if (ov && popKey() !== lastPopKey) ov.classList.add('sheet-in');
+    } else {
+      sceneBuilt = null;
+      if (state.phase === 'leaderboard') mountWinScene();
+    }
+  }
+  syncScene();
+  lastPopKey = popKey();
   lastPhase = state.phase;
   const focusTarget = app.querySelector('[data-testid="btn-lesson-ok"]');
   if (focusTarget && !(document.activeElement && document.activeElement.closest('.nbm-panel'))) focusTarget.focus({ preventScroll: true });
@@ -700,16 +1081,23 @@ function copyResults() {
 /* Selection punch-in (shared/fx.js FX.selectPunch): the chosen option zooms in full screen with a whoosh + thud.
  * Capture phase, so the button is measured before the move re-renders it. Team picks (count chips, icons) too. */
 const PUNCH_ACTIONS = ['tap', 'hint'];
-function punch(el, label) { try { if (window.FX && window.FX.selectPunch) window.FX.selectPunch(el, label); } catch (e) { /* effects are optional */ } }
+function punch(el, label, opts) { try { if (window.FX && window.FX.selectPunch) window.FX.selectPunch(el, label, opts); } catch (e) { /* effects are optional */ } }
 app.addEventListener('click', e => {
+  if (e.target.closest && e.target.closest('.scene-viewport') && Pan.wasDrag()) { e.stopPropagation(); e.preventDefault(); Pan.dragEndAt = 0; return; }
   const btn = e.target.closest && e.target.closest('[data-action]');
   if (!btn || btn.disabled) return;
   const a = btn.dataset.action;
-  if (PUNCH_ACTIONS.includes(a) || (a === 'roster' && (btn.dataset.op === 'count' || btn.dataset.op === 'avatar'))) punch(btn);
+  if (a === 'tap') {   // a tiny label (the object's icon), so the object flipping underneath stays visible
+    const t = TILE[btn.dataset.tileId];
+    if (t && state.phase === 'scene' && !state.popover) punch(btn, t.icon + ' 🔎', { color: '#22d3ee' });
+  } else if (PUNCH_ACTIONS.includes(a) || (a === 'roster' && (btn.dataset.op === 'count' || btn.dataset.op === 'avatar'))) punch(btn);
 }, true);
 app.addEventListener('click', e => {
+  const pan = e.target.closest('[data-pan]');
+  if (pan) { Pan.by(Number(pan.dataset.pan) * Math.round(Pan.width() * 0.7)); return; }
   const btn = e.target.closest('[data-action]');
-  if (!btn || btn.disabled) return;
+  if (!btn) { if (e.target.closest('.scene-viewport')) missTap(); return; }
+  if (btn.disabled) return;
   const a = btn.dataset.action;
   if (a === 'start') dispatch({ type: 'start', names: Roster.names(roster).join('\n') });
   else if (a === 'tap') dispatch({ type: 'tap', id: btn.dataset.tileId });
@@ -726,13 +1114,14 @@ setInterval(() => dispatch({ type: 'tick' }), 250);
 
 const HOW_TO = [
   'Your first week at Northbridge Co. The office hides 8 security risks among safe look-alikes. 2 to 6 players take turns on one screen.',
-  '- Tap a spot you think is risky. A real risk scores +150 and you keep the turn.',
-  '- Then fix it: pick the safe thing to do for +50 more.',
+  '- Pan around the office: drag it with a finger or the mouse, or use the arrow keys and the ‹ › buttons.',
+  '- Tap anything you think is risky. A real risk gets fixed right there (watch it change), scores +150 and you keep the turn.',
+  '- Then pick the safe fix for a +50 bonus.',
   '- You have 20 seconds per turn; when it runs out the turn passes.',
   '- A decoy (safe spot) passes the turn to the next player.',
   '- Two decoys in a row and you got hacked: your score resets to 0. Start over!',
   '- Each player gets one Shield hint (-50) that highlights a hidden risk.',
-  '- The hunt ends when all 8 are found or the 120 second clock runs out. Highest score wins.',
+  '- Fix all 8 risks to win the office back; the hunt also ends when the 120 second clock runs out. Highest score wins.',
   'Shield is a prototype, scripted agent. It gives hints, warns you after a first wrong tap, and debriefs each player at the end.'
 ].join('\n');
 
@@ -803,6 +1192,7 @@ function importState(x) {
   if (s.lastTick) s.lastTick = now();      // the clocks pause while the host changes
   state = s;
   Object.assign(Shield, x.shield || {});
+  sceneToken++;
   render();
 }
 if (window.Net) window.Net.init({
@@ -813,7 +1203,8 @@ if (window.Net) window.Net.init({
 });
 
 // Test / console hook (read-only view plus dispatch); used by the Playwright checks.
-window.FirstWeekHunt = { dispatch, get state() { return state; }, roomView, exportState, importState, TILES, Shield, narrationLines };
+window.FirstWeekHunt = { dispatch, get state() { return state; }, roomView, exportState, importState, TILES, Shield, narrationLines,
+  pan: () => Pan.state(), panTo: x => { Pan.to(x); return Pan.state(); }, scene: () => (sceneApi() ? 'art' : 'fallback') };
 </script>
 </body>
 </html>

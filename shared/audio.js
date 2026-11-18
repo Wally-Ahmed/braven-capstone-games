@@ -1,6 +1,8 @@
 /* Shared sound effects for every Northbridge game: WebAudio synth, no audio files.
  *   Sfx.tap() Sfx.correct() Sfx.wrong() Sfx.warning() Sfx.tick() Sfx.go() Sfx.win()
  *   Sfx.punch()            whoosh + thud for a selection punch-in
+ *   Sfx.fix()              click + rising whoosh + sparkle chime: a hazard flips to its safe state (First Week Hunt)
+ *   Sfx.miss()             soft low thup + tick: a tap on an empty part of the office (First Week Hunt)
  *   Sfx.wrongVariant(name)  the sound for one full-screen wrong-answer variant (alarm glass stamp glitch nope lock)
  *   Sfx.muted()            true when the global mute is on (localStorage "nb-muted")
  *   Sfx.setMuted(bool)     set the global mute (sound effects AND tutorial narration)
@@ -79,6 +81,11 @@
     },
     wrongVariant: function (name) { (WRONG_SOUNDS[name] || Sfx.wrong)(); },
     tap: function () { note('triangle', 660, 0, 0.07, { vol: 0.15 }); },
+    fix: function () { // click, whoosh up, sparkle (under 0.5 s)
+      noise(0, 0.03, 0.28, 2600); note('sine', 420, 0.02, 0.18, { vol: 0.24, to: 880 }); noise(0.03, 0.16, 0.07, 1400, 'bandpass');
+      note('sine', 1320, 0.2, 0.24, { vol: 0.2 }); note('triangle', 1980, 0.23, 0.18, { vol: 0.07 });
+    },
+    miss: function () { note('triangle', 220, 0, 0.12, { vol: 0.14, to: 160 }); note('square', 1000, 0.13, 0.05, { vol: 0.12 }); },
     correct: function () { note('sine', 660, 0, 0.12, { vol: 0.3 }); note('sine', 880, 0.1, 0.12, { vol: 0.3 }); note('sine', 1320, 0.2, 0.22, { vol: 0.25 }); },
     wrong: function () { note('sawtooth', 220, 0, 0.18, { vol: 0.18, to: 150 }); note('square', 140, 0.16, 0.26, { vol: 0.14, to: 90 }); },
     warning: function () { note('square', 520, 0, 0.12, { vol: 0.14 }); note('square', 520, 0.2, 0.12, { vol: 0.14 }); note('triangle', 390, 0.4, 0.2, { vol: 0.18 }); },
