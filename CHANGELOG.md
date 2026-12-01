@@ -1,6 +1,16 @@
 # Changelog
 
-Newest first. v4 to v10 each have a section in [README.md](README.md) and an entry in [SPEC.md](SPEC.md) section 11; v9 is also written up under Game B in SPEC section 6.
+Newest first. v4 to v11 each have a section in [README.md](README.md) and an entry in [SPEC.md](SPEC.md) section 11; v9 is also written up under Game B and v11 under Game D in SPEC section 6.
+
+## v11 (2026-12-01): One Step Ahead, a game about working with the agent
+
+- Wally: "we need to add another game to the demo, we need a game that teaches the user how to use and ai agent that can assist them and catch threats ahead of time preventing cyber threats". A fourth game, One Step Ahead (`games/one-step-ahead/`, hub card with the 📡 icon): the first three games teach you to spot threats yourself, this one teaches you to work with Shield.
+- How it plays: brief Shield on up to 4 of 6 work channels (an over-broad "everything" switch lights every lane but costs 250 points), then a Northbridge workday on a six-lane radar for 1 to 6 players on one screen. On a connected lane Shield flags a threat before it lands (the 3:00 PM invoice scam is flagged at 9:40 AM); on a dark lane it arrives unseen. Ask Shield (free), Follow, Verify (costs scarce focus), Stop and report, or Let it through; threats let through come back as incidents with their cost.
+- What a player learns: Shield only protects what it is connected to, how to ask it and read its verdict and confidence, that it can catch threats ahead of time, and that the human stays in charge (verify when it is unsure, report what is real; Shield can be wrong, as with the real IT update it flags at 58%).
+- How it is built and tested: the rules and the 12 events are pure functions in `games/one-step-ahead/day.js`, with 13 checks in `tests/one-step-ahead-rules.spec.js`; the page is checked by `tests/one-step-ahead.spec.js`; 51 checks cover the game (13 on the rules, 36 on the page, 2 for the desktop phone frame) and the whole suite is 217, all green with 2 workers. Options: `?shield=`, `?clock=`, `?fast=1`, `?seed=`, `?tutorial=`.
+- Looked at: screenshots of every screen at 390x844 and of the five main screens at 1280x800 are in `docs/screenshots/co-pilot-2026-12-01/` (retake with `tools/one-step-ahead-shots.js`). `node tools/palette-audit.js` passes with the game included (19 files).
+- One shared-file change: `shared/tutorial.js` honours `"captionsOnly": true` in a game's `script.json` (this game has no voice clips, so its tutorial shows captions and never uses the browser voice; the Voice button is hidden). The other three games are unchanged.
+- Not in it: phone room mode (one shared screen, no Host button on its card) and narration voice (the tutorial shows captions only, no clips were generated). Local only: not deployed.
 
 ## v10 (2026-12-01): navy and teal palette, matching the deck
 

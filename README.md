@@ -7,6 +7,7 @@ Braven Capstone: cyber-safety sample games (interactive, same-screen multiplayer
 | Inbox Showdown (phishing + social engineering) | `games/inbox-showdown/` | 2 to 6 teams | built (Goal A) |
 | First Week Hunt (passwords/MFA, device hygiene, oversharing): hot-seat I-spy in one wide, pannable Northbridge office; tap the 8 hidden risks to fix them on the spot | `games/first-week-hunt/` | 2 to 6 players | built (Goal B); I-spy rework v9, 11/18 (local, not deployed yet) |
 | Phish or Fine? Buzzer Battle (mixed review, all 8 Shield categories): split-screen buzzer race to call each snippet phish or fine | `games/phish-or-fine/` | 2 to 6 players | built (Goal C) |
+| One Step Ahead (working with the agent): brief Shield, then a Northbridge workday on a radar where it flags threats before they land and you ask, verify and make the call | `games/one-step-ahead/` | 1 to 6 players, one shared screen | built (v11, 12/1); local, not deployed yet |
 
 ## Open the hub locally
 
@@ -28,6 +29,7 @@ then open <http://localhost:8080/>. Pick a game card and press **Play**, or **Wa
 - **Phones:** open the link or scan the QR, type a name, pick an icon, **Join**. Each phone shows its own name, icon and score, a big "Your turn" / "Wait" status, a short echo of the current message or prompt, Shield's warning when it is for that player, and only its own controls: Ready / Open / Report / Ask Shield / Back out / Open anyway / Challenge (Inbox Showdown), the office spots and the Shield hint (First Week Hunt), Start heat and the 🎣 Phish / ✅ Fine buzzers (Phish or Fine). Phones that join after the start watch.
 - **How it works:** the host is authoritative. A phone sends a move; the server relays it to the host; the host accepts it only if that exact button is on that player's current view, then runs it through the game's own `dispatch(move)`; after every dispatch it sends each phone its view (`roomView(seat)` in each game). Phones reconnect by player id; if the big screen drops, phones show a notice until it reconnects. Without the server (GitHub Pages, `python3 -m http.server`) the button is simply not shown: the page sends one `HEAD` request for the site root and only `server/index.js` answers with `X-Rooms: 1`.
 - **Protocol** (JSON over `/ws`): `create {game, title, name, key}` / `created {code, hostKey, name, key}`, `set-key` / `key-set`, `resume`, `join {code, key, name, avatar, playerId?}` / `welcome {playerId, seat}`, `players` (to the host), `move` (phone to host), `state {for?, view}` (host to one phone or all), `sync {state}` (host to server), `lock` / `unlock` (seating), `close`, `lobbies` (the live list), `host-left` / `host-back`, `promote` / `host-changed` (v8 host transfer), `error {code?}`. Full list at the top of `server/index.js`.
+- **Not in One Step Ahead:** the fourth game (v11) is one shared screen with no room mode. Its hub card says "One shared screen", has no Host multi-screen button, and the game is left out of the Create a lobby game list.
 
 ## Multi-screen lobby and one narration voice (v7, 11/10)
 
@@ -69,6 +71,52 @@ Wally, Tue 12/1: "i need to update the actual game demo to match the color palle
 - **One palette, defined once:** the CSS custom properties in `shared/theme.css` (`:root`). Tokens, the old-to-new mapping and the rules are in [docs/palette-2026-12-01/PALETTE.md](docs/palette-2026-12-01/PALETTE.md); contact sheets of every page and state at phone (`phone-01.jpg` to `phone-05.jpg`) and desktop size (`desktop-01.jpg` to `desktop-08.jpg`) are in the same folder, with the whole I-spy office before and after (`office-before.jpg`, `office-after.jpg`, `office-after-all-fixed.jpg`).
 - **Colours that carry meaning stay:** right / safe is green, careful is yellow, wrong / danger / the in-game Report call is red (Shield Check still gives a green, yellow or red light; its "Report to IT" button was the page's primary button and still is), always next to the same icons and words as before. Teams and players use the most different steps inside the palette, plus their emoji and names. In the I-spy office, people keep natural skin and hair tones, and the sticky password note stays yellow because its label and narration call it a yellow note. Each of the 16 spots was measured against its surroundings before and after: 13 stand out within 20 percent of before; the printer, the open laptop and the QR flyer stand out 22 to 25 percent less, and measured as whole objects, risks and decoys both dropped by about 12 percent on average.
 - **Check:** `node tools/palette-audit.js` scans every colour literal in the shipped files and fails on anything outside the palette. `node tools/palette-shots.js <origin> <outDir> [filter]` retakes the full-size screenshots (98 files) against a running `npm run serve`; the optional filter is a comma-separated list of name prefixes such as `hunt` or `room`.
+
+## One Step Ahead (v11, 12/1)
+
+Wally, Tue 12/1, 3:25 PM: "we need to add another game to the demo, we need a game that teaches the user how to use and ai agent that can assist them and catch threats ahead of time preventing cyber threats".
+
+Games A to C teach you to spot a threat yourself. This one teaches you to work WITH Shield, the scripted agent: it only protects what you connect, it says how sure it is, it can catch a threat before it arrives, and you stay in charge. It is a simulated Northbridge Co. workday of about 3 minutes for 1 to 6 players on one screen (solo works; 2 to 6 pass the screen and take turns, with per-player scores and a leaderboard). Shield is rule-based and labelled "prototype, scripted agent": no model calls, no network requests, no keys. Full design and acceptance list: [SPEC.md](SPEC.md) section 6, Game D.
+
+### How to play One Step Ahead
+
+1. **Pick the players** (1 to 6) and press Start.
+2. **Brief your agent** (about 20 s). Six channels: Work mail, Links, Downloads and USB, Payments and invoices, Sign-ins, Calendar. Shield can watch 4 of them (a fifth tap says the budget is full). Each one you switch on lights its lane on the radar. A seventh switch, "Everything on this laptop, personal chats, photos and private files too", lights every lane but costs every player 250 points and is called out in the debrief: connect the work channels, keep the rest private.
+3. **Watch the day.** Each event is a blip that travels toward your desk on a six-lane radar. On a connected lane Shield stops it at its scanner gate and the card opens as an early warning (verdict, confidence, reasons, how far ahead it flagged it). On a dark lane the blip lands unseen as "?" and the card says Shield cannot see this lane.
+4. **Decide.** **Ask Shield** (free: what it would do and how sure it is), **Follow Shield**, **Verify myself** (costs 1 focus: 3 solo, 2 each for 2 players, 1 each for 3 to 6), **Stop and report**, or **Let it through**. A clock (20 s) runs per event; time out lets it through. Going against Shield's advice is called an override.
+5. **Mind the false alarm and the unsure case.** Shield says "careful, 58%" about the real IT update (verify it) and "I am only about half sure" about a rushed link from a colleague's real account, which is a threat (verify it). Shield can be wrong, and a blind follow is counted.
+6. **See what got through.** A threat let through comes back later as an incident card with its cost (for example the $48,200 invoice at 3:00 PM). The shift report then shows threats stopped ahead of time, caught late and missed, the head start Shield gave, the lanes it was not connected to, three takeaways (Connect it, Ask it, Verify and report) and a Copy results button; the leaderboard (and a rating for a solo player) follows.
+
+Scoring: +150 for a threat stopped on a connected lane, +75 on a dark lane, -100 for one that gets through; +100 for a safe item let through (+150 for the false alarm after verifying, +50 if you let it through against the warning without checking); -50 for stopping a safe item; 0 for a time out on a safe item; -250 for the "everything" switch.
+
+Tutorial: `shared/narration/one-step-ahead/script.json` (a story step, "What is One Step Ahead?" and 4 how-to steps). It shows captions only: no narration clips exist for this game and none were generated, so nothing is read aloud and the hub card line has no clip either.
+
+### Open One Step Ahead locally
+
+From the repo root:
+
+```sh
+npm install                # once
+npm run serve:static       # python3 -m http.server 8080 (the game has no room mode, so this is enough)
+```
+
+then open <http://127.0.0.1:8080/games/one-step-ahead/> (or the hub at <http://127.0.0.1:8080/> and press **Play One Step Ahead**). `npm run serve` works too.
+
+### URL options (One Step Ahead)
+
+- `?shield=off|nudge|coach` sets Shield (default `nudge`). `off` skips the brief and plays the day with no agent (every lane dark), which gives the team a "before" number; `coach` also shows Shield's answer to Ask up front.
+- `?clock=N` seconds per decision (default 20; `0` means no clock).
+- `?fast=1` makes the blip approach and pause animations near zero (used by the tests).
+- `?seed=N` picks which extra events join the day for 3, 5 and 6 players, and the starting player (the default is deterministic).
+- `?tutorial=0|1` never opens or forces the tutorial, as in the other games.
+
+### Checks and status (One Step Ahead)
+
+- `tests/one-step-ahead-rules.spec.js` (13 checks) tests `games/one-step-ahead/day.js` in Node without a browser: the data shapes, wording limits, fictional-only domains, event counts by player count, scoring, `assess`, `resolve`, `summary`, `maxScore` and `schedule`. The page is checked by `tests/one-step-ahead.spec.js`. In all, 51 checks cover this game (13 on the rules, 36 on the page, 2 for the desktop phone frame in `tests/portrait-frame.spec.js`); the whole suite is 217 checks, all green on 12/1 with `npx playwright test --workers=2`.
+- Screenshots: `docs/screenshots/co-pilot-2026-12-01/` (every screen at 390x844, the five main screens at 1280x800). Retake them with `python3 -m http.server 8790 --bind 127.0.0.1` running and `node tools/one-step-ahead-shots.js http://127.0.0.1:8790 docs/screenshots/co-pilot-2026-12-01` (`SHOTS_DPR=2` for sharper phone files).
+- Captions-only tutorial: `"captionsOnly": true` in this game's `script.json` tells `shared/tutorial.js` to show the captions and speak nothing (no browser voice, Voice button hidden; `?voice=mixed` still speaks). The game itself does not load `shared/narrate.js` or `shared/net.js`.
+- **Local only: not deployed.** The live Render site serves v10 (see "Deploy on Render"); a deploy is triggered by hand.
+- **Not in v11:** phone room mode (one shared screen, no Host button on its hub card) and narration voice (captions only).
 
 ## Shield Check (v7, 11/10)
 
@@ -158,6 +206,7 @@ npx playwright test
 - `tests/resilience.spec.js` checks the clips-only voice policy, clip preloading, `?voice=mixed`, and that each game stays playable with any one shared file blocked. `tests/rooms.spec.js` also runs the hub lobby: Host multi-screen, two phones joining by code at `/join/`, a full Phish or Fine heat played from the phones, and the wrong-code error.
 - `tests/lobbies.spec.js` covers the v8 lobbies (see that section).
 - `tests/wrong-fx.spec.js` forces each of the 6 wrong-answer variants (`Fx.wrongFull({variant: i})`) and checks it appears and clears, at 360 px, never blocks clicks, honours reduced motion and fires in each game; plus the selection punch-in.
+- `tests/one-step-ahead-rules.spec.js` and `tests/one-step-ahead.spec.js` cover Game D (SPEC section 6): the rules in `day.js` (Node only) and the page; see "Checks and status (One Step Ahead)" above. 51 checks cover the game and the whole suite is 217.
 - The other specs start with every tutorial skipped (`storageState` in `playwright.config.js`), so they test the games themselves.
 - Both also check the section 3 rules: zero console errors, no requests outside the site, no horizontal scroll at 375x667 and 360x640, buttons at least 44 px.
 
@@ -182,6 +231,8 @@ games/inbox-showdown/index.html    Game A, self-contained
 games/first-week-hunt/index.html   Game B (rules, pan, hotspots); plays on a plain floor if scene.js is missing
 games/first-week-hunt/scene.js     Game B office art: one 2400x900 SVG drawn in code, risky/safe looks, hotspot boxes (window.HuntScene)
 games/phish-or-fine/index.html     Game C, self-contained
+games/one-step-ahead/index.html    Game D, the page: brief, radar day, debrief, leaderboard (one shared screen, no room mode)
+games/one-step-ahead/day.js        Game D rules and data: window.AheadDay (also require()-able from Node)
 tests/                             Playwright checks
 Dockerfile, .dockerignore          node:20-alpine image running server/index.js on port 8080 (static + rooms)
 fly.toml, deploy/FLY-DEPLOY.md     Fly.io config (always-on single machine) and the deploy runbook
