@@ -25,8 +25,13 @@ const KEPT = {
   '#62e87b': 'semantic: right / safe / green light', '#12924a': 'semantic: right (deep)', '#d8fbe0': 'semantic: right (light)',
   '#ff5a5f': 'semantic: wrong / danger / red light', '#c92a3c': 'semantic: wrong (deep)', '#ffb3b8': 'semantic: wrong (light text)',
   '#ffe3e5': 'semantic: error paper', '#7a0c18': 'semantic: error ink',
-  '#ffc93c': 'semantic: careful / yellow light', '#ffe6a3': 'semantic: careful (light)', '#3a2a06': 'semantic: careful (deep)'
-  /* scene.js may add natural skin and hair tones here, each with a reason */
+  '#ffc93c': 'semantic: careful / yellow light', '#ffe6a3': 'semantic: careful (light)', '#3a2a06': 'semantic: careful (deep)',
+  /* games/first-week-hunt/scene.js: the people in the office keep natural skin and hair (clothes are in the palette) */
+  '#ffdbac': 'scene: natural skin tone', '#f1c27d': 'scene: natural skin tone', '#e0ac69': 'scene: natural skin tone',
+  '#c68642': 'scene: natural skin tone', '#8d5524': 'scene: natural skin tone',
+  '#6b3e26': 'scene: natural hair', '#2d1b0e': 'scene: natural hair', '#111827': 'scene: natural hair',
+  '#e0a93b': 'scene: natural hair', '#c58b3c': 'scene: natural hair',
+  '#ffecb8': 'scene: the label and narration call it a yellow note', '#ffd970': 'scene: the label and narration call it a yellow note (top strip)'
 };
 
 const OLD = ['#ffd23f', '#84f06b', '#ff4fa3', '#a78bfa', '#ff8a3d', '#22d3ee', '#1b1446', '#1e1b4b', '#24145e', '#2b1475', '#2a1b6e',
