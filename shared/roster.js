@@ -13,8 +13,8 @@
  */
 (function () {
   'use strict';
-  var AVATARS = [['🦊', '#ff4fa3'], ['🐙', '#22d3ee'], ['🦁', '#ffd23f'], ['🐸', '#84f06b'], ['🦄', '#a78bfa'], ['🐯', '#ff8a3d'],
-    ['🐼', '#cbd5e1'], ['🐳', '#3b82f6'], ['🦉', '#f472b6'], ['🐝', '#facc15']];
+  var AVATARS = [['🦊', 'var(--player-1, #5eead4)'], ['🐙', 'var(--player-2, #5b8cff)'], ['🦁', 'var(--player-3, #eaf6ff)'], ['🐸', 'var(--player-4, #1290ae)'], ['🦄', 'var(--player-5, #22e4ff)'], ['🐯', 'var(--player-6, #2e62d9)'],
+    ['🐼', 'var(--player-7, #9ad7ff)'], ['🐳', 'var(--player-8, #38bdf8)'], ['🦉', 'var(--player-9, #1fc7c1)'], ['🐝', 'var(--player-10, #7dd3fc)']];
   function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
 
   function create(o) {
