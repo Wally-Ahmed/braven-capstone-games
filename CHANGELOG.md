@@ -5,9 +5,9 @@ Newest first. v4 to v10 each have a section in [README.md](README.md) and an ent
 ## v10 (2026-12-01): navy and teal palette, matching the deck
 
 - Wally: "i need to update the actual game demo to match the color pallete of the slides". The hub, the three games, Shield Check, the join lobby, room mode, the menu, the tutorial, the effects and the I-spy office moved from the arcade palette (yellow, lime, pink, purple, orange, slate) to the Capstone deck's navy / teal game look.
-- One palette, defined once as CSS custom properties in `shared/theme.css`; rules and mapping in `docs/palette-2026-12-01/PALETTE.md`; `tools/palette-audit.js` fails on any colour literal outside it; `tools/palette-shots.js` retakes the screenshots in `docs/palette-2026-12-01/`.
+- One palette, defined once as CSS custom properties in `shared/theme.css`; rules and mapping in `docs/palette-2026-12-01/PALETTE.md`; `tools/palette-audit.js` fails on any colour literal outside it; `tools/palette-shots.js` retakes the screenshots; contact sheets of all of them and the office before and after are in `docs/palette-2026-12-01/`, and the three First Week Hunt pictures in `docs/screenshots/` are retaken.
 - Kept on purpose: green for right / safe, yellow for careful, red for wrong / danger / Report (Shield Check's green, yellow or red light), natural skin and hair tones in the office scene, black-on-white QR codes. Emoji keep their own colours.
-- No behaviour change: only colour, gradient, glow and shadow values. The I-spy risks were checked spot by spot to be as findable as before.
+- No behaviour change: only colour, gradient, glow and shadow values, plus the two Phish or Fine player markers (blue and green circles, they were purple and orange). The 16 I-spy spots were measured against their surroundings before and after: 13 are within 20 percent of before, the printer, the open laptop and the QR flyer are 22 to 25 percent lower, and as whole objects risks and decoys both dropped by about 12 percent on average. The sticky note stays yellow (its label and narration say so).
 
 ## v9 (2026-11-18): First Week Hunt is an I-spy office
 

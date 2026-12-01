@@ -376,7 +376,7 @@ async function huntWide(browser) {
     await p.waitForFunction(() => window.HuntScene && window.FirstWeekHunt);
     await p.evaluate(() => {
       document.body.innerHTML = '<div id="wide-office" style="width:2400px;height:900px;margin:0">' + window.HuntScene.html() + '</div>';
-      document.body.style.cssText = 'margin:0;padding:0;overflow:hidden;background:#0b1830';
+      document.body.style.cssText = 'margin:0;padding:0;overflow:hidden;background:#06142b;max-width:none;width:2400px;height:900px;min-height:0;border-radius:0;box-shadow:none';
       document.documentElement.style.cssText = 'margin:0;padding:0;overflow:hidden';
     });
   }, { locator: shootWide });
