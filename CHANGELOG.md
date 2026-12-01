@@ -1,6 +1,13 @@
 # Changelog
 
-Newest first. v4 to v9 each have a section in [README.md](README.md) and an entry in [SPEC.md](SPEC.md) section 11; v9 is also written up under Game B in SPEC section 6.
+Newest first. v4 to v10 each have a section in [README.md](README.md) and an entry in [SPEC.md](SPEC.md) section 11; v9 is also written up under Game B in SPEC section 6.
+
+## v10 (2026-12-01): navy and teal palette, matching the deck
+
+- Wally: "i need to update the actual game demo to match the color pallete of the slides". The hub, the three games, Shield Check, the join lobby, room mode, the menu, the tutorial, the effects and the I-spy office moved from the arcade palette (yellow, lime, pink, purple, orange, slate) to the Capstone deck's navy / teal game look.
+- One palette, defined once as CSS custom properties in `shared/theme.css`; rules and mapping in `docs/palette-2026-12-01/PALETTE.md`; `tools/palette-audit.js` fails on any colour literal outside it; `tools/palette-shots.js` retakes the screenshots in `docs/palette-2026-12-01/`.
+- Kept on purpose: green for right / safe, yellow for careful, red for wrong / danger / Report (Shield Check's green, yellow or red light), natural skin and hair tones in the office scene, black-on-white QR codes. Emoji keep their own colours.
+- No behaviour change: only colour, gradient, glow and shadow values. The I-spy risks were checked spot by spot to be as findable as before.
 
 ## v9 (2026-11-18): First Week Hunt is an I-spy office
 
