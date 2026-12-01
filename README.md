@@ -60,7 +60,7 @@ Wally, Wed 11/18: "Specifically the second game. Instead of a card game it shoul
 - **Fallback:** if `scene.js` does not load or its drawing fails, the office is a plain grid floor with the 16 spots as labelled chips (icon and name) in two rows, still pannable, same rules; the win screen then shows the list without the picture. With reduced motion the objects switch straight to their safe look (sound, no confetti) and panning has no glide.
 - **Narration clips:** the in-game lines did not change, so all 81 First Week Hunt ElevenLabs clips play as before. The hub card has the new pitch ("I-spy: pan across the Northbridge office and tap the 8 hidden cyber risks to fix them on the spot; two wrong taps and you get hacked.", goal "Find and fix all 8 hidden risks before time runs out.") and its line in `shared/narration/hub/lines.json` has the new text, but the clip still says the old pitch until Wally okays re-voicing it (re-voicing spends ElevenLabs credits, so it waits for his yes). The tutorial is unchanged too: it talks about tapping, and the on-screen first-move hint, the pan tip and Menu > How to play teach the drag.
 - **Checks:** `tests/first-week-hunt.spec.js` adds an "I-spy scene (11/18 rework)" block: the spot registry, pan bounds, tap to fix, empty-office misses, hint pan and pulse, the win screen, the `scene.js` fallback, no outside requests and reduced motion. 166 checks green.
-- **Not deployed yet:** v9 runs locally (`npm run serve`); the Render site keeps v8 until Wally triggers the next deploy (`deploy/render-deploy.sh`).
+- **Deployed:** v9 went live on Render since Tue 2026-12-01, 2:12 PM ET (deploy dep-dc7hnod9el5s73fs7gbg of commit b8d2135, triggered through the Render API), together with the v10 palette. Before that it ran locally only and the Render site served v8.
 
 ## Navy and teal palette (v10, 12/1)
 
@@ -196,7 +196,7 @@ To add a game: put it at `games/<slug>/index.html`, include `../../shared/menu.c
 - **Blueprint:** Render dashboard > New > Blueprint > pick this repo > Apply.
 - **Or by hand:** New > Web Service > Public Git repository `https://github.com/Wally-Ahmed/braven-capstone-games`, runtime Docker, plan Free, health check path `/healthz`.
 - **Free-plan caveats:** the service sleeps after 15 minutes with no traffic, the first load after that takes about a minute, and a restart or redeploy clears every room (rooms live in memory). Open the site a minute before class.
-- **v9 is local for now (11/18):** the I-spy First Week Hunt is not deployed; the Render site still serves v8 until Wally triggers the next deploy (`deploy/render-deploy.sh`).
+- **v9 and v10 are live (12/1):** the I-spy First Week Hunt and the navy / teal palette are live on Render since Tue 2026-12-01, 2:12 PM ET (deploy dep-dc7hnod9el5s73fs7gbg of commit b8d2135, triggered through the Render API). A push to `main` still does not deploy by itself; each deploy is triggered.
 
 ## Deploy (later, not done yet)
 

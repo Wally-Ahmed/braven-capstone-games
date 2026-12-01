@@ -250,5 +250,5 @@ _Sat 11/7/2026. Wally's DM, 6:28 PM: "The games are unintuitive hard to understa
 
 **v9 (Wed 11/18, I-spy office)** Wally: "Instead of a card game it should be more visual. I was thinking of a dynamic ispy game where you can pan around and when you find safety risks by clicking on it. When you click it should change it to the correct state it should be with an animation and sound effect." First Week Hunt is now a pannable illustrated office in which each found risk changes to its safe state with an animation and `Sfx.fix()`; full write-up and acceptance under Game B, "v9 (2026-11-18): I-spy rework" (section 6).
 - [x] `games/first-week-hunt/scene.js` (office art), pan, hotspots, flip animation + sound, counter, win screen, chip-floor fallback; "I-spy scene (11/18 rework)" block in `tests/first-week-hunt.spec.js`; 166 checks green.
-- [ ] Not deployed: local until Wally triggers the next Render deploy (`deploy/render-deploy.sh`).
+- [x] Deployed Tue 2026-12-01, 2:12 PM ET with the v10 palette (deploy dep-dc7hnod9el5s73fs7gbg, commit b8d2135); local only before that.
 - [ ] The hub card's ElevenLabs clip still says the old pitch (the text is updated); re-voicing spends credits and waits for Wally's yes. The tutorial and the spoken setup line do not mention panning; the on-screen hints do.
