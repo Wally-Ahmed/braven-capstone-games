@@ -1,6 +1,7 @@
 {
   "slug": "one-step-ahead",
-  "voice": "warm coach",
+  "voice": "none",
+  "captionsOnly": true,
   "steps": [
     {
       "id": "step0",

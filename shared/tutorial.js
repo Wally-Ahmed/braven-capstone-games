@@ -8,6 +8,7 @@
  *   browser's speech synthesis reads the same caption. Captions are always on screen.
  *   If the browser blocks autoplay, a "Tap to hear" button appears instead of an error.
  * - The voice shares the global mute with the sound effects (Sfx in shared/audio.js).
+ * - A script.json with "captionsOnly": true (a game that has no clips) is never read aloud: captions only.
  * - Keyboard: Right/Left arrows step, Esc skips, Tab stays inside the dialog.
  * Tutorial.open() re-opens it (the shared Menu's "How to play" does this).
  */
@@ -21,6 +22,7 @@
   })();
   var cfg = null, steps = [], idx = 0, overlay = null, lastFocus = null, audioEl = null;
   var playGen = 0, els = {}, localMute = false, speaking = false, loaded = false, pendingOpen = false;
+  var captionsOnly = false;
   var HUES = ['#1fc7c1', '#22e4ff', '#9ad7ff', '#5eead4', '#7dd3fc'];
 
   function skipKey() { return 'nb-tutorial-skip:' + cfg.slug; }
@@ -110,7 +112,7 @@
         });
       };
       start(url);
-    } else {
+    } else if (!captionsOnly || /[?&]voice=mixed/.test(location.search)) {
       speakTTS(text);
     }
   }
@@ -222,6 +224,7 @@
     if (!loaded) { pendingOpen = true; return; }
     if (!steps.length) return;
     if (!overlay) build();
+    els.mute.hidden = captionsOnly;
     lastFocus = document.activeElement;
     overlay.hidden = false;
     document.documentElement.classList.add('tut-open');
@@ -252,6 +255,9 @@
   function load() {
     var done = function (data) {
       steps = (data && data.steps) || [];
+      // "captionsOnly": true in script.json = a game with no recorded clips: its captions are shown and nothing is
+      // spoken (the system voice is not used as a stand-in, see narrate()); the Voice button is hidden.
+      captionsOnly = !!(data && data.captionsOnly);
       loaded = true;
       var q = new URLSearchParams(window.location.search).get('tutorial');
       if (pendingOpen || q === '1' || (q !== '0' && !getSkip())) { pendingOpen = false; open(); }
