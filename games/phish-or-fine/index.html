@@ -606,7 +606,7 @@ function zone(slot) {
   const dis = locked ? ' disabled' : '';
   const firstQ = state.phase === 'question' && state.heats.every(z => !z.done) && state.itemPos === 0 && state.q.buzzes.length === 0;
   return '<section class="zone p' + n + (locked && state.phase === 'question' ? ' locked' : '') + (firstQ ? ' hint-pulse' : '') + '" data-testid="p' + n + '-zone" aria-label="Buzz zone ' + n + '">' +
-    '<div class="who"><span data-testid="p' + n + '-name">' + (slot === 0 ? '🟣 ' : '🟠 ') + esc(p.name) + '</span>' +
+    '<div class="who"><span data-testid="p' + n + '-name">' + (slot === 0 ? '🔵 ' : '🟢 ') + esc(p.name) + '</span>' +
     '<span data-testid="p' + n + '-score">' + h.scores[slot] + '</span></div>' +
     '<div class="btns"><button class="phish" data-testid="p' + n + '-phish" data-action="buzz" data-slot="' + slot + '" data-choice="phish"' + dis + '>🎣 Phish <kbd>' + keys[0] + '</kbd></button>' +
     '<button class="fine" data-testid="p' + n + '-fine" data-action="buzz" data-slot="' + slot + '" data-choice="fine"' + dis + '>✅ Fine <kbd>' + keys[1] + '</kbd></button></div>' +
@@ -619,7 +619,7 @@ function view() {
     h += '<section data-testid="setup-screen"><h1>🎣 Phish or Fine? Buzzer Battle</h1>' +
       '<div class="nr-intro" data-testid="setup-intro"' + nar('setup setup-go', { label: 'how this game works' }) + '>' +
       '<p class="goal" data-testid="game-goal">🎯 Goal: be the first to call each message 🎣 Phish (a scam) or ✅ Fine (safe).</p>' +
-      '<div class="how-row" aria-label="Quick rules"><span>🟣 A = Phish · S = Fine</span><span>🟠 K = Phish · L = Fine</span><span>⏱️ 6 s per message</span><span>💯 +100 first right</span><span>🔥 3 in a row = x1.5</span></div>' +
+      '<div class="how-row" aria-label="Quick rules"><span>🔵 A = Phish · S = Fine</span><span>🟢 K = Phish · L = Fine</span><span>⏱️ 6 s per message</span><span>💯 +100 first right</span><span>🔥 3 in a row = x1.5</span></div>' +
       '<div class="row"><button class="tutorial-btn" data-testid="btn-tutorial" data-action="tutorial">🎬 How to play (30 s, with voice)</button></div>' +
       '<p>Northbridge Co. pop quiz. Two players per heat race to call each snippet <b>Phish</b> (unsafe) or <b>Fine</b> (safe). With 3 to 6 players it runs as a bracket; every point counts on one leaderboard.</p></div>' +
       '<div class="panel"><h2>Players (2 to 6)</h2>' + Roster.view(roster) +
@@ -648,7 +648,7 @@ function view() {
       const tips = Shield.mode === 'coach' ? [x.a, x.b].map(pi => ({ pi, tip: Shield.coachTip(pi) })).filter(t => t.tip) : [];
       h += tips.map(t => '<div class="shield" data-testid="shield-coach-tip"' + nar('coach _ tip-' + Shield.debrief(t.pi).lostOn[0], { say: state.players[t.pi].name + ', you lost on ' + CATEGORIES[Shield.debrief(t.pi).lostOn[0]].label.toLowerCase() + ' before.', label: 'Shield coach tip' }) + '><div class="tag">🛡️ Shield coach · prototype, scripted agent</div>' +
         esc(state.players[t.pi].name) + ', ' + esc(t.tip) + '</div>').join('') +
-        '<p' + nar('_ next-heat', { say: 'Next heat: ' + state.players[x.a].name + ' versus ' + state.players[x.b].name + '.', key: 'heat:' + state.heat, label: 'who plays next' }) + '>Next: <b>' + esc(state.players[x.a].name) + '</b> (🟣 A/S) vs <b>' + esc(state.players[x.b].name) + '</b> (🟠 K/L)</p>' +
+        '<p' + nar('_ next-heat', { say: 'Next heat: ' + state.players[x.a].name + ' versus ' + state.players[x.b].name + '.', key: 'heat:' + state.heat, label: 'who plays next' }) + '>Next: <b>' + esc(state.players[x.a].name) + '</b> (🔵 A/S) vs <b>' + esc(state.players[x.b].name) + '</b> (🟢 K/L)</p>' +
         '<div class="row" style="margin-top:12px"><button class="primary" data-testid="btn-start-heat" data-action="startHeat">🚦 Start ' + heatName(x.round) + ' heat</button></div>';
     }
     h += scoreStrip() + '<p>' + shieldBadge() + '</p></section>';
