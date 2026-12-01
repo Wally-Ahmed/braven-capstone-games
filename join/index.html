@@ -9,35 +9,35 @@
   html, body { margin:0; overflow-x:hidden; }
   main { max-width:430px; margin:0 auto; padding:24px 16px; display:flex; flex-direction:column; gap:14px; }
   h1 { margin:0; font-size:1.9rem; line-height:1.1; }
-  .card { background:rgba(29,16,78,.86); border:3px solid rgba(255,255,255,.18); border-radius:24px; padding:18px; display:flex; flex-direction:column; gap:12px; }
+  .card { background:rgba(12,38,71,.92); border:3px solid rgba(125,211,252,.5); border-radius:24px; padding:18px; display:flex; flex-direction:column; gap:12px; }
   label { font-weight:800; }
-  input { font:inherit; font-size:1.2rem; min-height:52px; border-radius:14px; border:3px solid rgba(255,255,255,.3); padding:8px 14px; background:#fff; color:#1b1446; width:100%; }
+  input { font:inherit; font-size:1.2rem; min-height:52px; border-radius:14px; border:3px solid rgba(125,211,252,.5); padding:8px 14px; background:#fff; color:#061226; width:100%; }
   #code { font-size:2.2rem; letter-spacing:.35em; text-transform:uppercase; text-align:center; font-weight:900; }
   .avs { display:grid; grid-template-columns:repeat(5, 1fr); gap:8px; }
   .avs button { min-height:52px; font-size:1.6rem; border-radius:14px; border:3px solid transparent; background:rgba(255,255,255,.14); cursor:pointer; }
-  .avs button[aria-pressed="true"] { border-color:#ffd23f; background:rgba(255,210,63,.3); }
-  .go { min-height:56px; border:0; border-radius:16px; font:inherit; font-weight:900; font-size:1.2rem; cursor:pointer; color:#1b1446;
-    background:linear-gradient(90deg,#ffd23f,#ff8a3d); box-shadow:0 6px 0 rgba(0,0,0,.2); }
+  .avs button[aria-pressed="true"] { border-color:#22e4ff; background:rgba(34,228,255,.2); }
+  .go { min-height:56px; border:0; border-radius:16px; font:inherit; font-weight:900; font-size:1.2rem; cursor:pointer; color:#061226;
+    background:linear-gradient(90deg,#9ad7ff,#38bdf8); box-shadow:0 6px 0 rgba(0,0,0,.2); }
   .go:disabled { opacity:.6; }
-  .err { background:#ffe1e1; color:#7a0010; border-radius:12px; padding:10px 12px; font-weight:700; margin:0; }
-  .muted { color:#d9d0ff; margin:0; }
+  .err { background:#ffe3e5; color:#7a0c18; border-radius:12px; padding:10px 12px; font-weight:700; margin:0; }
+  .muted { color:#c7e3f5; margin:0; }
   a.back { color:#fff; font-weight:800; min-height:44px; display:inline-flex; align-items:center; }
   h2 { margin:0; font-size:1.25rem; }
   .lobbies { list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:8px; }
   .lobbies li { display:flex; gap:10px; align-items:center; background:rgba(255,255,255,.1); border:3px solid transparent; border-radius:16px; padding:10px 12px; }
-  .lobbies li.on { border-color:#ffd23f; background:rgba(255,210,63,.18); }
+  .lobbies li.on { border-color:#22e4ff; background:rgba(34,228,255,.2); }
   .lobbies .lb-text { flex:1 1 auto; min-width:0; display:flex; flex-direction:column; }
   .lobbies .lb-name { font-weight:900; font-size:1.1rem; overflow-wrap:anywhere; }
-  .lobbies .lb-meta { color:#d9d0ff; font-size:.9rem; }
+  .lobbies .lb-meta { color:#c7e3f5; font-size:.9rem; }
   .lobbies .lb-state { font-weight:800; }
-  .lobbies button { flex:0 0 auto; min-height:48px; min-width:84px; border:0; border-radius:14px; font:inherit; font-weight:900; cursor:pointer; color:#1b1446; background:linear-gradient(90deg,#22d3ee,#84f06b); }
-  .lobbies button[aria-pressed="true"] { background:#ffd23f; }
+  .lobbies button { flex:0 0 auto; min-height:48px; min-width:84px; border:0; border-radius:14px; font:inherit; font-weight:900; cursor:pointer; color:#061226; background:linear-gradient(90deg,#22e4ff,#5eead4); }
+  .lobbies button[aria-pressed="true"] { background:#9ad7ff; }
   .lobbies button:disabled { opacity:.55; cursor:not-allowed; }
   .target { margin:0; font-weight:800; }
-  details.have-code summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:800; color:#d9d0ff; }
+  details.have-code summary { cursor:pointer; min-height:44px; display:flex; align-items:center; font-weight:800; color:#c7e3f5; }
   details.have-code[open] { display:flex; flex-direction:column; gap:8px; }
   #key { text-transform:uppercase; letter-spacing:.12em; font-weight:900; }
-  a.inline { color:#ffd23f; font-weight:800; }
+  a.inline { color:#9ad7ff; font-weight:800; }
   summary:focus-visible, button:focus-visible, input:focus-visible, a:focus-visible { outline:3px solid #fff; outline-offset:2px; }
 </style>
 <link rel="stylesheet" href="../shared/theme.css">
