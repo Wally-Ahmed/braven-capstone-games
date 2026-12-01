@@ -1,12 +1,26 @@
-/* Shared colorful theme for the hub and every Northbridge game.
+/* Shared navy / teal theme for the hub and every Northbridge game (2026-12-01: matches the Capstone deck v1.7).
  * Loaded AFTER each page's own <style>, so these tokens and rules win at equal specificity.
- * Accents: pink #ff4fa3, sunshine #ffd23f, aqua #22d3ee, lime #84f06b, violet #a78bfa (+ orange #ff8a3d).
+ * THE PALETTE IS DEFINED ONCE, HERE. Rules, old-to-new mapping and the kept semantic colours: docs/palette-2026-12-01/PALETTE.md.
+ * Check with: node tools/palette-audit.js
  */
 :root {
-  --bg: #24145e; --card: rgba(29, 16, 78, .86); --line: rgba(255, 255, 255, .18); --text: #ffffff; --muted: #d9d0ff;
-  --accent: #ffd23f; --ink: #1b1446; --good: #84f06b; --bad: #ff5c7a; --warn: #ffb020;
-  --pink: #ff4fa3; --sun: #ffd23f; --aqua: #22d3ee; --lime: #84f06b; --violet: #a78bfa; --orange: #ff8a3d;
-  --well: rgba(10, 4, 40, .45);
+  /* navy base */
+  --bg: #06142b; --bg-deep: #040b1a; --panel: #0c2647; --stripe: #14365c; --edge: #1e4a78; --ink: #061226; --ink-soft: #0b2a4f;
+  --card: rgba(12, 38, 71, .92); --well: rgba(4, 11, 26, .55); --line: rgba(125, 211, 252, .26); --line-strong: rgba(125, 211, 252, .5);
+  --text: #ffffff; --muted: #c7e3f5; --dim: #8fb4d4; --paper: #eaf6ff; --paper-2: #d7eeff;
+  /* neon accents (deck: CYAN, TEAL, AQUA, SKY, ICE, SOFT) */
+  --cyan: #22e4ff; --teal: #1fc7c1; --mint: #5eead4; --sky: #38bdf8; --ice: #7dd3fc; --soft: #9ad7ff;
+  --blue: #5b8cff; --blue-deep: #2e62d9; --teal-deep: #0e7490; --cyan-soft: #b8f4ff; --accent: #9ad7ff;
+  /* meaning-carrying colours, kept on purpose: right / safe = green, careful = yellow, wrong / danger = red */
+  --good: #62e87b; --good-deep: #12924a; --good-soft: #d8fbe0;
+  --bad: #ff5a5f; --bad-deep: #c92a3c; --bad-soft: #ffb3b8; --bad-paper: #ffe3e5; --bad-ink: #7a0c18;
+  --warn: #ffc93c; --warn-soft: #ffe6a3; --warn-deep: #3a2a06;
+  /* players that must be told apart: widest hue and lightness steps inside the palette (labels and icons stay) */
+  --p1: #5b8cff; --p2: #5eead4;
+  --player-1: #5eead4; --player-2: #5b8cff; --player-3: #eaf6ff; --player-4: #1290ae; --player-5: #22e4ff;
+  --player-6: #2e62d9; --player-7: #9ad7ff; --player-8: #38bdf8; --player-9: #1fc7c1; --player-10: #7dd3fc;
+  /* glow and deck-style offset shadow */
+  --glow: 0 0 18px rgba(34, 228, 255, .35); --offset: 5px 5px 0 rgba(31, 199, 193, .55);
   --font: ui-rounded, "SF Pro Rounded", "Segoe UI Rounded", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
 }
 html { background: #24145e; }
