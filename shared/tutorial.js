@@ -21,7 +21,7 @@
   })();
   var cfg = null, steps = [], idx = 0, overlay = null, lastFocus = null, audioEl = null;
   var playGen = 0, els = {}, localMute = false, speaking = false, loaded = false, pendingOpen = false;
-  var HUES = ['#ff4fa3', '#22d3ee', '#ffd23f', '#84f06b', '#a78bfa'];
+  var HUES = ['#1fc7c1', '#22e4ff', '#9ad7ff', '#5eead4', '#7dd3fc'];
 
   function skipKey() { return 'nb-tutorial-skip:' + cfg.slug; }
   function getSkip() { try { return window.localStorage.getItem(skipKey()) === '1'; } catch (e) { return false; } }
