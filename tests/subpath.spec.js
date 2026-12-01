@@ -31,7 +31,7 @@ test('hub, a game, its manifests and an MP3 load under /braven-capstone-games/ w
   const bad = [], ok = [];
   page.on('response', r => { if (r.url().endsWith('/favicon.ico')) return; if (r.status() >= 400) bad.push(r.status() + ' ' + r.url()); else ok.push(r.url()); });
   await page.goto(origin + PREFIX);
-  await expect(page.getByTestId('game-card')).toHaveCount(3);
+  await expect(page.getByTestId('game-card')).toHaveCount(4);
   await expect.poll(() => ok.some(u => u.endsWith(PREFIX + 'shared/narration/hub/lines.json'))).toBe(true);
   await page.getByTestId('game-card').first().getByTestId('tutorial-link').click();
   await expect(page).toHaveURL(origin + PREFIX + 'games/inbox-showdown/?tutorial=1');

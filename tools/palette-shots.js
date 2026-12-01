@@ -33,7 +33,7 @@ const wanted = stem => !FILTER.length || FILTER.some(f => stem.startsWith(f) || 
 /** Could anything in a group match? stems are "nn-page-state" without the viewport (or a shorter "nn-page-" prefix). */
 const groupWanted = stems => !FILTER.length || stems.some(n => FILTER.some(f => n.startsWith(f) || f.startsWith(n) || strip(n).startsWith(f) || f.startsWith(strip(n))));
 
-const SLUGS = ['inbox-showdown', 'first-week-hunt', 'phish-or-fine'];
+const SLUGS = ['inbox-showdown', 'first-week-hunt', 'phish-or-fine', 'one-step-ahead'];
 const PHONE = { name: 'phone', opts: { viewport: { width: 390, height: 844 }, deviceScaleFactor: 1, isMobile: true, hasTouch: true } };
 const DESKTOP = { name: 'desktop', opts: { viewport: { width: 1280, height: 800 } } };
 const SETTLE = 750;

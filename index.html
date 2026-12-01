@@ -145,6 +145,17 @@
       goal: 'Buzz first: is it a phish or fine?',
       players: '2 to 6',
       minutes: 'about 3'
+    },
+    {
+      slug: 'one-step-ahead',
+      short: 'One Step Ahead',
+      name: 'One Step Ahead',
+      icon: '📡',
+      pitch: 'Brief your Shield agent, then run a Northbridge workday on the radar: it flags trouble early, you ask, verify and make the call.',
+      goal: 'Team up with Shield and stop threats before they land.',
+      players: '1 to 6',
+      minutes: 'about 3',
+      rooms: false
     }
   ];
 
@@ -167,12 +178,12 @@
       <p class="pitch" data-testid="game-pitch">${g.pitch}</p>
       <div class="meta">
         <span data-testid="game-players">👥 ${g.players} players</span>
-        <span data-testid="game-minutes">⏱️ ${g.minutes} minutes</span>
+        <span data-testid="game-minutes">⏱️ ${g.minutes} minutes</span>${g.rooms === false ? '\n        <span data-testid="game-mode">📺 One shared screen</span>' : ''}
       </div>
       <div class="card-actions">
         <a class="play-btn" data-testid="play-btn" href="games/${g.slug}/">▶️ Play ${g.name}</a>
-        <a class="host-btn" data-testid="host-btn" href="games/${g.slug}/?host=1&name=${encodeURIComponent(g.short + ' lobby')}" hidden>📺 Host multi-screen (opens a "${g.short} lobby")</a>
-        <a class="tut-link" data-testid="tutorial-link" href="games/${g.slug}/?tutorial=1">🎬 Watch the 30-second tutorial</a>
+${g.rooms === false ? '' : `        <a class="host-btn" data-testid="host-btn" href="games/${g.slug}/?host=1&name=${encodeURIComponent(g.short + ' lobby')}" hidden>📺 Host multi-screen (opens a "${g.short} lobby")</a>
+`}        <a class="tut-link" data-testid="tutorial-link" href="games/${g.slug}/?tutorial=1">🎬 Watch the 30-second tutorial</a>
       </div>`;
     list.appendChild(card);
   }
@@ -196,7 +207,7 @@
     const form = $('hub-create-form'), sel = $('hub-lobby-game'), keyIn = $('hub-lobby-key'), errEl = $('hub-create-error');
     const listEl = $('hub-lobby-list'), emptyEl = $('hub-lobby-empty');
     const CH = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-    GAMES.forEach(g => { const o = document.createElement('option'); o.value = g.slug; o.textContent = g.name; sel.appendChild(o); });
+    GAMES.filter(g => g.rooms !== false).forEach(g => { const o = document.createElement('option'); o.value = g.slug; o.textContent = g.name; sel.appendChild(o); });
     keyIn.value = Array.from({ length: 6 }, () => CH[Math.floor(Math.random() * CH.length)]).join('');
     keyIn.addEventListener('input', () => { const v = keyIn.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 12); if (v !== keyIn.value) keyIn.value = v; });
     form.addEventListener('submit', e => {

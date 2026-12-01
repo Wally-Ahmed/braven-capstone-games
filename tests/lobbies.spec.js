@@ -10,7 +10,7 @@ const path = require('path');
 const { watch, expectClean, expectTapTargets, expectNoHorizontalScroll } = require('./helpers');
 
 let proc, origin;
-const SKIP = ['inbox-showdown', 'first-week-hunt', 'phish-or-fine'];
+const SKIP = ['inbox-showdown', 'first-week-hunt', 'phish-or-fine', 'one-step-ahead'];
 const PHONE = { width: 360, height: 640 };
 
 function freePort() {

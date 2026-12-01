@@ -361,14 +361,14 @@ for (const vp of [{ width: 375, height: 667 }, { width: 360, height: 640 }]) {
 
 /* ---------------- hub card + shared menu for this game ---------------- */
 
-test('hub shows the Phish or Fine card with name, pitch, players and minutes; it is the last GAMES entry', async ({ page, baseURL }) => {
+test('hub shows the Phish or Fine card with name, pitch, players and minutes; it is the third GAMES entry', async ({ page, baseURL }) => {
   const issues = watch(page, baseURL);
   await page.goto('/');
   const games = await page.evaluate(() => GAMES);
   const g = games.find(x => x.slug === SLUG);
   expect(g).toBeTruthy();
   expect(games[0].slug).toBe('inbox-showdown');
-  expect(games[games.length - 1].slug).toBe(SLUG);
+  expect(games[2].slug).toBe(SLUG);
   expect(g.name).toBe('Phish or Fine? Buzzer Battle');
   const card = page.locator('[data-testid="game-card"][data-slug="' + SLUG + '"]');
   await expect(card).toHaveCount(1);
