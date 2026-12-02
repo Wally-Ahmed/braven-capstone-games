@@ -1,8 +1,14 @@
 # Changelog
 
-Newest first. v4 to v11 each have a section in [README.md](README.md) and an entry in [SPEC.md](SPEC.md) section 11; v9 is also written up under Game B and v11 under Game D in SPEC section 6.
+Newest first. v4 to v12 each have a section in [README.md](README.md) and an entry in [SPEC.md](SPEC.md) section 11; v9 is also written up under Game B in SPEC section 6.
 
-## v11 (2026-12-01): One Step Ahead, a game about working with the agent
+## v12 (2026-12-02): Game D, One Step Ahead, dropped
+
+- Wally, Wed 12/2 ~12:35 PM, asked to drop the fourth game and chose "Remove it everywhere". Removed: `games/one-step-ahead/` (page and `day.js`), `shared/narration/one-step-ahead/`, its hub card (`GAMES` entry) and hub narration line, `tests/one-step-ahead.spec.js`, `tests/one-step-ahead-rules.spec.js`, `tools/one-step-ahead-shots.js`, and its entries in the tutorial-skip list, `tools/palette-audit.js`, `tools/palette-shots.js`, `tests/lobbies.spec.js`, `tests/portrait-frame.spec.js`, `tests/tutorial.spec.js`, `tests/subpath.spec.js` and `tests/phish-or-fine.spec.js` (those last tests count three games again).
+- The hub is back to Inbox Showdown, First Week Hunt and Phish or Fine. The other three games are untouched. `docs/screenshots/co-pilot-2026-12-01/` is kept as history only. `"captionsOnly"` in `shared/tutorial.js` stays (unused).
+- The v11 entry below is left as history.
+
+## v11 (2026-12-01): One Step Ahead, a game about working with the agent (dropped 12/2, see v12)
 
 - Wally: "we need to add another game to the demo, we need a game that teaches the user how to use and ai agent that can assist them and catch threats ahead of time preventing cyber threats". A fourth game, One Step Ahead (`games/one-step-ahead/`, hub card with the 📡 icon): the first three games teach you to spot threats yourself, this one teaches you to work with Shield.
 - How it plays: brief Shield on up to 4 of 6 work channels (an over-broad "everything" switch lights every lane but costs 250 points), then a Northbridge workday on a six-lane radar for 1 to 6 players on one screen. On a connected lane Shield flags a threat before it lands (the 3:00 PM invoice scam is flagged at 9:40 AM); on a dark lane it arrives unseen. Ask Shield (free), Follow, Verify (costs scarce focus), Stop and report, or Let it through; threats let through come back as incidents with their cost.

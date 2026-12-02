@@ -214,7 +214,7 @@ test.describe('hub and top bar', () => {
     await page.goto('/');
     const cards = page.getByTestId('game-card');
     const n = await cards.count();
-    expect(n).toBe(SLUGS.length + 1); // + One Step Ahead, which is not in the per-game SLUGS loop yet
+    expect(n).toBe(SLUGS.length);
     for (let i = 0; i < n; i++) {
       const card = cards.nth(i);
       await expect(card.getByTestId('game-players')).toContainText('players');

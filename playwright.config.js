@@ -6,7 +6,7 @@ const ORIGIN = `http://127.0.0.1:${PORT}`;
 // flag set. tests/tutorial.spec.js clears it to test the overlay.
 const SKIP_TUTORIALS = {
   cookies: [],
-  origins: [{ origin: ORIGIN, localStorage: ['inbox-showdown', 'first-week-hunt', 'phish-or-fine', 'one-step-ahead']
+  origins: [{ origin: ORIGIN, localStorage: ['inbox-showdown', 'first-week-hunt', 'phish-or-fine']
     .map(slug => ({ name: 'nb-tutorial-skip:' + slug, value: '1' })) }]
 };
 

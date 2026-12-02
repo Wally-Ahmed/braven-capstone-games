@@ -4,7 +4,7 @@
 const { test, expect } = require('@playwright/test');
 const { watch, expectClean } = require('./helpers');
 
-const PAGES = ['/', '/games/inbox-showdown/', '/games/first-week-hunt/', '/games/phish-or-fine/', '/games/one-step-ahead/'];
+const PAGES = ['/', '/games/inbox-showdown/', '/games/first-week-hunt/', '/games/phish-or-fine/'];
 const frame = page => page.evaluate(() => { const r = document.body.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height, vw: innerWidth, vh: innerHeight }; });
 const inside = (b, f) => {
   expect(b.x).toBeGreaterThanOrEqual(f.x - 1);

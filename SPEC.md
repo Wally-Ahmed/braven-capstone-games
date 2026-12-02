@@ -49,7 +49,7 @@ One `index.html` per game, its own CSS/JS inline, plus the shared menu (section 
 
 All play runs through `dispatch(move)` on one serializable `state`, so room mode only adds a transport. Built as a tiny WebSocket relay (`server/index.js`, Node + `ws`, same port as the static site, in memory, rooms expire after 2 h idle). The host screen creates a room (4-letter code + QR), phones join at `games/<slug>/?room=CODE` with a name and an icon and get a stable player id and seat; the host stays authoritative: phone moves are relayed to the host, checked against the buttons on that player's current view (`roomView(seat)` in each game), run through `dispatch`, and the host sends every phone its own view after each dispatch. Phones show only their status, prompt echo, Shield warning and controls; late joiners spectate; reconnect by player id; host disconnect is shown on the phones. Same-screen stays the default and the only mode on GitHub Pages or any plain static server (the button is hidden when the `HEAD` probe has no `X-Rooms: 1`).
 
-## 6. The four games
+## 6. The three games (Game D was dropped 12/2)
 
 ### Game A: Inbox Showdown (phishing + social engineering)
 
@@ -114,56 +114,9 @@ _Wally, Wed 11/18: "Specifically the second game. Instead of a card game it shou
 - [ ] No buzz in 6 s reveals and advances.
 **Effort.** 1 to 2 agent hours.
 
-### Game D: One Step Ahead (working with the agent)
+### Game D: One Step Ahead (dropped 12/2)
 
-_Wally, Tue 12/1, 3:25 PM: "we need to add another game to the demo, we need a game that teaches the user how to use and ai agent that can assist them and catch threats ahead of time preventing cyber threats"._
-
-**Concept.** Games A to C teach you to spot a threat yourself, with Shield as a hint or a nudge. Game D teaches the other half of the product: working WITH the agent. One simulated Northbridge workday, under 3 minutes, 1 to 6 players on one screen (solo works; 2 to 6 is pass-and-play with per-player scores). A player finishes knowing five things: (1) the agent only protects what it is connected to, and "give it everything" is not the answer; (2) how to ask it for help; (3) how to read what it says (verdict, confidence, reasons); (4) it can catch a threat before it arrives; (5) the human stays in charge: verify when it is unsure, report what is real. Shield is the same scripted, rule-based agent as elsewhere, labelled "prototype, scripted agent": no model calls, no network, no keys.
-**Loop.** Setup, brief your agent, the day (one event at a time: early warning or unseen arrival, decide, result, sometimes an incident), shift report, leaderboard. 8 events for 1, 2 or 4 players, 9 for 3, 10 for 5, 12 for 6 (the extras are picked by `?seed=`).
-**Screens.** Setup (shared roster picker with a minimum of 1), the brief (skipped when Shield is off), a "Next call: <name>" pass screen (2 to 6 players only), the day (radar, event card, result card, incident card), the debrief (shift report), the leaderboard.
-**The brief.** About 20 seconds, shared by the table. Six channels Shield can watch: Work mail, Links, Downloads and USB, Payments and invoices, Sign-ins, Calendar. A permission budget of 4 (`AheadDay.BUDGET`); a fifth tap says the budget is full. Each switched-on channel lights its lane on a small radar. A seventh, clearly over-broad switch ("Everything on this laptop, personal chats, photos and private files too") lights every lane, ignores the budget, costs every player 250 points at the end and is called out in the debrief (least privilege: connect the work channels, keep the rest private). A short "Today at Northbridge" agenda above the switches touches every channel lightly.
-**The day.** A radar with six lanes, one per channel. Each event is a blip that travels from "out there" on the right toward "your desk" on the left. On a lit (connected) lane a Shield scanner gate stops the blip before it lands and the event card opens as an early warning: verdict, confidence, plain reasons and how far ahead ("flagged 5 h 20 min before it lands"). On a dark lane the blip arrives unseen as "?", lands, and the card says Shield cannot see this lane. A normal item on a lit lane is scanned and waved through with a quiet "no warning" tag. The day is played in `AheadDay.schedule` order, not landing order: a connected early warning comes up when Shield sees it (the 3:00 PM Harbor Supply invoice comes up at 9:40 AM, the second card of the day), everything else when it lands (with Payments dark the invoice only shows up at 3:00 PM). The on-screen clock only moves forward. The player picks one of:
-- **Ask Shield** (free): what it would do and how sure it is, in words; on a dark lane it says it is not connected. In coach mode the answer is already showing.
-- **Follow Shield**: do what it advises (stop it, let it through, or verify when it is unsure).
-- **Verify myself** (costs 1 focus): "call the sender on a known number" and the like; shows what the check found, then resolves the event the right way. Focus is scarce (3 solo, 2 each for 2 players, 1 each for 3 to 6), so checking everything by hand cannot work: delegate where Shield is confident, spend focus where it is unsure or blind.
-- **Stop and report** to IT, or **Let it through**. Going against Shield's advice is an override and is named as one.
-A decision clock (default 20 s, `?clock=`) runs per event; time out = the item goes through unhandled. Then a result card: bucket, points, what it really was, a one-line lesson.
-**Human in charge.** Shield is not always right, and it says so. One false alarm: the real IT laptop update, "careful, 58%", where following blindly blocks it and loses points and verifying in the IT portal wins. One "I am not sure" case: a rushed sheet link from a colleague's real chat account, 50%, that is a threat; calling the colleague shows it. A threat that is let through (or timed out) comes back as an incident card with its cost, when the day's clock reaches its time or at the end of the day: for example "3:00 PM: the invoice was paid. $48,200 went to an account the scammers control." The 12 events: 8 core (they cover all six lanes, with two each on Work mail and Downloads and USB), 4 extras (a sign-in from the player's own new phone, the "CEO" gift cards, a QR code on a parking flyer, a manager moving a 1:1).
-**Scoring.** From `AheadDay.SCORE` and `AheadDay.resolve`:
-| Case | Bucket | Points |
-|---|---|---|
-| Threat stopped, lane connected | early | +150 |
-| Threat stopped, lane dark | late | +75 |
-| Threat let through or timed out | missed (incident follows) | -100 |
-| Safe item let through | cleared | +100 |
-| False alarm let through after verifying | cleared | +150 |
-| False alarm let through against Shield's warning, unverified, lane connected | cleared | +50 |
-| Safe item stopped | false-block | -50 |
-| Safe item, time out | idle | 0 |
-| Over-broad "everything" switch, per player, at the end | broad | -250 |
-An override is a choice against Shield's advice without verifying. A blind follow is following Shield, unverified, into a wrong result. The solo rating is the percent of `AheadDay.maxScore(order)` (1150 for the 8 core events), titled Shield's Best Partner (90 and up), One Step Ahead (70), Sharp Teammate (45), Learning the Ropes (20), First Day Jitters (below). The debrief shows threats stopped ahead of time, caught late and missed; the total head start Shield gave; each lane Shield was not connected to and what came through there; the over-broad callout when used; overrides and blind follows; three takeaways (Connect it, Ask it, Verify and report); Copy results.
-**Shield modes.** `?shield=off|nudge|coach` (default nudge). Off: no brief and no agent today (every lane is dark and Shield has nothing to say), so a Shield-off run gives the team a "before" number. Nudge: Shield's early warning and Ask on request. Coach: also shows the answer to Ask up front and a one-line tip. The Menu's Shield toggle works as in the other games.
-**Files.** `games/one-step-ahead/index.html` (the page, state through `dispatch(move)`, test hook `window.OneStepAhead`) and `games/one-step-ahead/day.js` (`window.AheadDay`, also `require`-able from Node): the 12 events, the six channels, the score table, `assess`, `resolve`, `summary`, `schedule`, `eventsFor`. The rules are pure data and functions with no DOM, so they are tested without a browser (`tests/one-step-ahead-rules.spec.js`). Tutorial script: `shared/narration/one-step-ahead/script.json` (the story step, "What is One Step Ahead?", then 4 how-to steps).
-**Not in v11.** No phone room mode: the hub card says "One shared screen" and has no Host button, and the game is left out of the hub's lobby list. No narration voice: no clips exist and none were generated (the tutorial shows captions only, and the hub card line has no clip). Not deployed yet: local only.
-**Acceptance.**
-- [x] The hub shows a One Step Ahead card (`game-card`) with players "1 to 6", minutes "about 3", `game-mode` "One shared screen", a `play-btn` and a `tutorial-link`, and no `host-btn`; its Play link opens `games/one-step-ahead/`.
-- [x] Setup accepts 1 to 6 players (`roster-count-1` to `roster-count-6`, `btn-start`); `shield-mode` reads nudge by default and `?shield=off` skips the brief.
-- [x] Brief: `conn-mail`, `conn-links`, `conn-files`, `conn-pay`, `conn-signin`, `conn-cal` toggle (`aria-pressed`) and light their `lane-<id>` (`data-lit="true"`) in `brief-radar`; `budget-left` (`data-left`) starts at 4 and drops per channel; a fifth channel does not connect and `budget-full` shows; `conn-everything` lights all six lanes, ignores the budget and its cost shows in the debrief (`broad-callout`); `brief-agenda` is visible; `btn-brief-done` starts the day.
-- [x] Day: `day-screen` shows `hud-clock`, `hud-score`, `hud-focus` (`data-focus` 3 solo), `hud-progress` ("1/8") and a `radar` with six `lane-<id>` and a `blip` (`data-event-id`, `data-state`) per event.
-- [x] A flagged event on a connected lane opens `event-card` with `shield-warning` (`data-verdict`), `shield-confidence`, `shield-reasons` and `shield-lead`; an event on a dark lane shows `dark-note` and no `shield-warning`.
-- [x] With Payments connected the invoice (`data-event-id="invoice"`) is the second card of the day; with Payments dark it comes up at 3:00 PM; `hud-clock` never goes backwards.
-- [x] `btn-ask` shows `shield-answer` (it says it is not connected on a dark lane); in coach mode the answer and `coach-tip` are showing without pressing it.
-- [x] `btn-follow` (`data-advice`), `btn-stop` and `btn-allow` resolve the event; `btn-verify` costs 1 focus (`hud-focus` never goes below 0), shows `verify-finding` and then resolves it the right way.
-- [x] `result-card` shows `data-bucket` and `data-points` matching the scoring table, and `data-override="true"` when the player went against Shield's advice unverified.
-- [x] The false alarm (`update`): letting it through after Verify gives +150, following Shield's "stop" gives -50 and a blind follow is counted.
-- [x] With `?clock=2` and no input, a threat times out as missed and its incident says the clock ran out (a safe item timing out as idle is checked in the rules spec); `?clock=0` shows no `event-timer`.
-- [x] A threat let through shows `incident-card` (`data-event-id`) with its cost, dismissed with `btn-incident-ok`; the invoice's reads "$48,200".
-- [x] With 2 to 6 players `pass-screen` and `btn-ready` show between calls and `turn-banner` (`data-player`) names whose call it is; solo has neither.
-- [x] Debrief: `stat-early`, `stat-late`, `stat-missed` (`data-n`), `head-start`, `dark-lanes` with one `dark-lane` (`data-channel`) per unconnected lane that had an event, three `takeaway` items, `trust-line`, `results-text` with `btn-copy-results`; `btn-leaderboard` opens `leaderboard-screen` with `leaderboard` rows (`board-row`, `data-score`) sorted high to low, `winner-banner`, and `solo-rating` for one player; `btn-play-again` returns to setup.
-- [x] 1, 2 and 4 players get 8 events, 3 get 9, 5 get 10, 6 get 12, and `?seed=` makes the extras repeatable (checked on `AheadDay.eventsFor` in the rules spec).
-- [ ] Not checked by a test: `?seed=` also fixing the starting player on the page, a 5 or 6 player run, the clock pausing while the tutorial is open.
-- [x] Zero console errors, no requests outside the site, no horizontal scroll at 375x667 and 360x640, buttons at least 44 px; the Menu (`menu-btn`) and the tutorial work as in the other games.
-- [x] The rules in `day.js` pass `tests/one-step-ahead-rules.spec.js`.
+_Added 12/1 (v11) and removed 12/2: Wally, ~12:35 PM, chose "Remove it everywhere". The page, rules, tutorial script, hub card and checks are deleted; the hub shows three games. Nothing in this section applies any more._
 
 ## 7. Game selection hub and shared menu
 
@@ -304,11 +257,5 @@ _Sat 11/7/2026. Wally's DM, 6:28 PM: "The games are unintuitive hard to understa
 - [x] Deployed Tue 2026-12-01, 2:12 PM ET with the v10 palette (deploy dep-dc7hnod9el5s73fs7gbg, commit b8d2135); local only before that.
 - [ ] The hub card's ElevenLabs clip still says the old pitch (the text is updated); re-voicing spends credits and waits for Wally's yes. The tutorial and the spoken setup line do not mention panning; the on-screen hints do.
 
-**v11 (Tue 12/1, One Step Ahead)** Wally, 3:25 PM: "we need to add another game to the demo, we need a game that teaches the user how to use and ai agent that can assist them and catch threats ahead of time preventing cyber threats". A fourth game about working WITH the agent; full write-up and acceptance under Game D (section 6).
-- [x] `games/one-step-ahead/day.js`: the workday's data and rules (6 channels, permission budget of 4, 12 events, scoring, `assess`, `resolve`, `summary`, `schedule`), 13 checks in `tests/one-step-ahead-rules.spec.js`.
-- [x] Hub card (`index.html`: `GAMES` entry with `rooms: false`, so "One Step Ahead", 1 to 6 players, "One shared screen", no Host button, left out of the lobby game list), its line in `shared/narration/hub/lines.json`, and the tutorial script `shared/narration/one-step-ahead/script.json` (6 steps, captions only).
-- [x] `games/one-step-ahead/index.html` (brief, radar day, debrief, leaderboard) and its page checks in `tests/one-step-ahead.spec.js` (36), with the Game D acceptance list above ticked: 51 checks for this game (13 rules, 36 page, 2 desktop phone frame), 217 for the whole suite, all green.
-- [x] `shared/tutorial.js`: `"captionsOnly": true` in a `script.json` shows the captions and speaks nothing (this game has no clips; the browser voice is never used as a stand-in). Screenshots of every screen in `docs/screenshots/co-pilot-2026-12-01/` (`tools/one-step-ahead-shots.js`); `tools/palette-audit.js` passes with the game included.
-- [ ] No phone room mode (the game is one shared screen); adding it means a `roomView(seat)`, host transfer state and a hub Host button.
-- [ ] No narration voice: no in-game or tutorial clips and a hub card line without a clip. Voicing them spends ElevenLabs credits and waits for Wally's yes; `tools/extract-lines.js` does not list this game yet.
-- [ ] Not deployed: local only. The live Render site serves v10 until a deploy is triggered.
+**v11 (Tue 12/1, One Step Ahead)** Wally, 3:25 PM: "we need to add another game to the demo, we need a game that teaches the user how to use and ai agent that can assist them and catch threats ahead of time preventing cyber threats". A fourth game about working WITH the agent (dropped 12/2, see the last bullet below).
+- [x] DROPPED Wed 12/2, ~12:35 PM: Wally chose "Remove it everywhere". `games/one-step-ahead/`, its tutorial script, hub card and hub narration line, its two spec files, the screenshot script and the tutorial-skip and palette-audit entries are deleted; the hub shows three games. `docs/screenshots/co-pilot-2026-12-01/` is kept as history. The `"captionsOnly"` support in `shared/tutorial.js` stays unused.

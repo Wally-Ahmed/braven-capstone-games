@@ -20,10 +20,6 @@
       "text": "Phish or Fine? Buzzer Battle. Buzz first: is it a phish or fine? Split-screen buzzer race: call each snippet phish or fine; Shield debriefs every player. For 2 to 6 players, about 3 minutes.",
       "priority": 1,
       "audio": true
-    },
-    "card-one-step-ahead": {
-      "text": "One Step Ahead. Team up with Shield and stop threats before they land. Brief your Shield agent, then run a Northbridge workday on the radar: it flags trouble early, you ask, verify and make the call. For 1 to 6 players, about 3 minutes.",
-      "priority": 1
     }
   }
 }

@@ -16,7 +16,6 @@ const ROOT = path.join(__dirname, '..');
 
 const DEFAULT_FILES = ['index.html', 'join/index.html', 'shield/index.html',
   'games/inbox-showdown/index.html', 'games/phish-or-fine/index.html', 'games/first-week-hunt/index.html',
-  'games/one-step-ahead/index.html', 'games/one-step-ahead/day.js',
   'games/first-week-hunt/scene.js',
   'shared/theme.css', 'shared/menu.css', 'shared/tutorial.css',
   'shared/fx.js', 'shared/net.js', 'shared/roster.js', 'shared/tutorial.js', 'shared/menu.js', 'shared/narrate.js', 'shared/audio.js'];
